@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Advisor.Api/Advisor.Api.csproj" />
+    <Project Path="src/Advisor.Collector/Advisor.Collector.csproj" />
+    <Project Path="src/Advisor.Core/Advisor.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Advisor.Api.Tests/Advisor.Api.Tests.csproj" />
+    <Project Path="tests/Advisor.Collector.Tests/Advisor.Collector.Tests.csproj" />
+    <Project Path="tests/Advisor.Core.Tests/Advisor.Core.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,7 +1,15 @@
 {
   "T01": {
-    "state": "pending",
-    "evidence": [],
+    "state": "done",
+    "evidence": [
+      "python tools/plan.py check: 25 task records verified; 19 reference tests, SQL binding inventory and fixture parity passed (Q42 18.5, Q77 81.5).",
+      "Clean locked restore: dotnet restore Advisor.slnx --locked-mode succeeded for all 6 projects from committed packages.lock.json files after removing bin/obj.",
+      "dotnet build Advisor.slnx --no-restore: succeeded with 0 warnings and 0 errors.",
+      "dotnet test Advisor.slnx --no-build: 6 passed, 0 failed, 0 skipped (Advisor.Core.Tests 2, Advisor.Api.Tests 1, Advisor.Collector.Tests 3); Release configuration build and test also passed 6/6.",
+      "Loopback API check: GET http://127.0.0.1:5080/health returned 200 {\"status\":\"ok\",\"service\":\"Advisor.Api\"}; response contains no target or secret details.",
+      "Inert worker check: startup with no registered targets logged the no-target message and held 0 TCP connections; the collector test's network probe saw zero network events and its control probe detected a real local connect attempt.",
+      "CI workflow .github/workflows/ci.yml runs python tools/plan.py check, locked restore, Release build and .NET tests; local startup is documented in docs/DEVELOPMENT.md."
+    ],
     "remaining": ""
   },
   "T02": {

@@ -35,3 +35,5 @@ On Windows use `py -3` if necessary. For the next lab task, use `python tools/pl
 - [Reference kit](reference/README.md) holds the original design, contracts, sample data, SQL, studies, benchmark protocol and Python tests.
 
 The development stack is .NET 10, React with TypeScript, PostgreSQL and a separate SQL Server collector. The Python tooling is for the handoff and reference checks. M1 uses synthetic data. M2 introduces the first real SQL Server lab validation.
+
+For the current offline scaffold, locked restore, tests and local API/worker startup commands, see the [local development guide](docs/DEVELOPMENT.md).
