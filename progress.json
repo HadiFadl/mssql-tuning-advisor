@@ -26,8 +26,17 @@
     "remaining": ""
   },
   "T03": {
-    "state": "pending",
-    "evidence": [],
+    "state": "done",
+    "evidence": [
+      "Implemented Advisor.Core/Rules bounded offline diagnostic engine: RuleCatalog (QRY-01, IDX-02, LOCK-01 version 0.1), DiagnosticCase/ExistingIndexDefinition typed pre-bound metadata, DiagnosticCaseJsonReader, DatePredicateDetector with typed UTC half-open datetime2 range rewrite for validated years 1..9998, IndexCoverageAnalyzer for ordered keys, includes, implicit clustered locator, status flags and projection coverage, and DiagnosticEngine with blocking override, abstention/manual-review paths, structured reasoning/confidence/limitations/proposed and withheld actions, and FindingRecord mapped exactly to reference/contracts/finding.schema.json with can_execute=false.",
+      "Q42 reference parity: action test_rewrite_suppress_covered_index matches reference/fixtures/expected.json; exposure 18.5, plans [420], grade corroborated, evidence E1-E4, typed rewrite @startUtc/@endUtc datetime2(0) half-open predicate, covering index keys [2,3] includes [4] plus implicit clustered key [1], duplicate covering index withheld with no index candidate proposed.",
+      "Counterexamples verified in tests: missing INCLUDE, reversed key prefix, missing implicit clustered key, disabled/filtered/hypothetical index, no existing index, multiple indexes with one covering, stale/incomplete catalog, unbound or ambiguous date semantics, missing metadata, incomplete window, fewer than two regular intervals and unconfirmed access cost all produce the expected compare, manual_review or collect_more_evidence decision with no execution authority; blocking evidence overrides all other flags.",
+      "Q77 insufficient-evidence scenario: no bound diagnostic features or catalog snapshot yields collect_more_evidence with exposure 81.5 preserved, unavailable E2/E3 evidence, withheld rewrite/index recommendation and no rewrite or index analysis.",
+      "Advisor.Core.Tests/Rules tests cover positive, negative, boundary and regression cases: DatePredicateDetectorTests (supported pattern, leap-day/year boundaries, year 0/9999 rejection, unsupported patterns/types/semantics/domain/scale), IndexCoverageAnalyzerTests (key order, includes, implicit clustered keys, index status and incomplete metadata), DiagnosticEngineTests (all action mappings, contract shape, determinism, no measured savings claims), DiagnosticReferenceTests (Q42/Q77, raw vs aggregated parity, unrelated query ID, T02 numerical preservation) and DiagnosticCaseJsonReaderTests (fixture reading and malformed input rejection).",
+      "python tools/plan.py check: 25 task records verified; 19 reference tests passed; fixture parity passed (6 runtime, 4 wait groups; Q42 18.5, Q77 81.5).",
+      "dotnet build Advisor.slnx Debug and Release: succeeded with 0 warnings and 0 errors. dotnet test Advisor.slnx Debug and Release: 187 passed, 0 failed, 0 skipped (Advisor.Core.Tests 183, Advisor.Api.Tests 1, Advisor.Collector.Tests 3).",
+      "T03 scope only: no API endpoint, database connection, AI provider, T04 work or measured performance claim was added; next eligible task is T04."
+    ],
     "remaining": ""
   },
   "T04": {
