@@ -1,0 +1,111 @@
+[
+  {
+    "file": "01_target.sql",
+    "scope": "base",
+    "parameters": {},
+    "requiresExplicitOptIn": false
+  },
+  {
+    "file": "02_capture.sql",
+    "scope": "database",
+    "parameters": {},
+    "requiresExplicitOptIn": false
+  },
+  {
+    "file": "03_intervals.sql",
+    "scope": "database",
+    "parameters": {
+      "@from_utc": "datetimeoffset(7)",
+      "@to_utc": "datetimeoffset(7)"
+    },
+    "requiresExplicitOptIn": false
+  },
+  {
+    "file": "04_runtime.sql",
+    "scope": "database",
+    "parameters": {
+      "@interval_id": "bigint"
+    },
+    "requiresExplicitOptIn": false
+  },
+  {
+    "file": "05_waits.sql",
+    "scope": "database_optional",
+    "parameters": {
+      "@interval_id": "bigint"
+    },
+    "requiresExplicitOptIn": true
+  },
+  {
+    "file": "06_index_columns.sql",
+    "scope": "metadata",
+    "parameters": {
+      "@object_id": "int"
+    },
+    "requiresExplicitOptIn": false
+  },
+  {
+    "file": "07_index_usage.sql",
+    "scope": "server_optional",
+    "parameters": {
+      "@object_id": "int"
+    },
+    "requiresExplicitOptIn": true
+  },
+  {
+    "file": "08_index_size.sql",
+    "scope": "database_optional",
+    "parameters": {
+      "@object_id": "int"
+    },
+    "requiresExplicitOptIn": true
+  },
+  {
+    "file": "09_missing_columns.sql",
+    "scope": "server_optional",
+    "parameters": {
+      "@object_id": "int"
+    },
+    "requiresExplicitOptIn": true
+  },
+  {
+    "file": "10_missing_queries.sql",
+    "scope": "server_optional",
+    "parameters": {
+      "@object_id": "int"
+    },
+    "requiresExplicitOptIn": true
+  },
+  {
+    "file": "11_instance_waits.sql",
+    "scope": "server_optional",
+    "parameters": {},
+    "requiresExplicitOptIn": true
+  },
+  {
+    "file": "12_variants.sql",
+    "scope": "database_optional",
+    "parameters": {
+      "@query_id": "bigint"
+    },
+    "requiresExplicitOptIn": true
+  },
+  {
+    "file": "13_local_plan.sql",
+    "scope": "sensitive_opt_in",
+    "parameters": {
+      "@plan_id": "bigint",
+      "@limit_bytes": "int"
+    },
+    "requiresExplicitOptIn": true
+  },
+  {
+    "file": "14_local_statement.sql",
+    "scope": "sensitive_opt_in",
+    "parameters": {
+      "@query_id": "bigint",
+      "@limit_bytes": "int"
+    },
+    "requiresExplicitOptIn": true
+  }
+]

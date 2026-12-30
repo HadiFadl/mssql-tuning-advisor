@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Q42 explanation selection for the lab fixture",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "assessment",
+    "evidence",
+    "alternative",
+    "next_test",
+    "uncertainty"
+  ],
+  "properties": {
+    "assessment": {
+      "type": "string",
+      "enum": [
+        "test_rewrite",
+        "insufficient_evidence"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "E1",
+          "E2",
+          "E3"
+        ]
+      }
+    },
+    "alternative": {
+      "type": "string",
+      "enum": [
+        "parameter_skew",
+        "changed_mix",
+        "unknown"
+      ]
+    },
+    "next_test": {
+      "type": "string",
+      "enum": [
+        "compare_ranges",
+        "collect_evidence",
+        "compare_parameter_buckets"
+      ]
+    },
+    "uncertainty": {
+      "type": "string",
+      "enum": [
+        "no_actual_rows",
+        "sampling_gap",
+        "unknown_parameters"
+      ]
+    }
+  }
+}

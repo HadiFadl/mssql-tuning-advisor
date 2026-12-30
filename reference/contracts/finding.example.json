@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "finding_id": "case-q42-1",
+  "db_epoch": "demo-1",
+  "window": {
+    "start_utc": "2026-01-05T08:00:00Z",
+    "end_utc": "2026-01-05T10:00:00Z",
+    "complete": true
+  },
+  "rules": [
+    {
+      "id": "QRY-01",
+      "version": "0.1"
+    },
+    {
+      "id": "IDX-02",
+      "version": "0.1"
+    }
+  ],
+  "query_id": 42,
+  "plan_ids": [
+    420
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "observed",
+      "source": "fixture runtime",
+      "statement": "1,200 regular calls and 1.8 million logical page reads across two synthetic intervals."
+    },
+    {
+      "id": "E2",
+      "kind": "observed",
+      "source": "fixture catalog",
+      "statement": "The leading customer key is followed by order time. Leaf coverage includes the amount and clustered locator."
+    },
+    {
+      "id": "E3",
+      "kind": "inferred",
+      "source": "fixture predicate and compiled shape",
+      "statement": "The year residual is a candidate for a bounded UTC range."
+    },
+    {
+      "id": "E4",
+      "kind": "unavailable",
+      "source": "actual operator counters",
+      "statement": "Actual rows read at this access operator have not been captured."
+    }
+  ],
+  "exposure_points": 18.5,
+  "grade": "corroborated",
+  "review_status": "open",
+  "proposed_test": "Test a typed half-open UTC date range on the existing index.",
+  "reason_to_abstain": "Do not propose a second covering index. The required ordered prefix and payload are present.",
+  "alternative": "Investigate parameter skew if the typed range still performs poorly.",
+  "risk": "Changing calendar boundaries, handling of NULL years or the upper domain can change results.",
+  "validation": [
+    "Compare multisets, metadata and declared ordering with duplicates and NULLs.",
+    "Verify boundaries and leap years across the supported input domain.",
+    "Compare plans, per-call reads, CPU and write guardrails on an isolated copy."
+  ],
+  "outcome_id": null,
+  "can_execute": false
+}

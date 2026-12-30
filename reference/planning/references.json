@@ -1,0 +1,446 @@
+[
+  {
+    "key": "01",
+    "by": "Microsoft Learn",
+    "links": [
+      [
+        "Database Engine Tuning Advisor",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/performance/database-engine-tuning-advisor?view=sql-server-ver17"
+      ],
+      [
+        "Query Store input",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/performance/tuning-database-using-workload-from-query-store?view=sql-server-ver17"
+      ],
+      [
+        "CLI options",
+        "https://learn.microsoft.com/en-us/sql/tools/dta/dta-utility?view=sql-server-ver17"
+      ]
+    ]
+  },
+  {
+    "key": "02",
+    "by": "Microsoft Learn",
+    "links": [
+      [
+        "Automatic tuning by platform",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/automatic-tuning/automatic-tuning?view=sql-server-ver17"
+      ],
+      [
+        "Missing-index limitations",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/indexes/tune-nonclustered-missing-index-suggestions?view=sql-server-ver17"
+      ]
+    ]
+  },
+  {
+    "key": "03",
+    "by": "Microsoft Learn",
+    "links": [
+      [
+        "Index design guide",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-index-design-guide?view=sql-server-ver17"
+      ],
+      [
+        "CREATE INDEX",
+        "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-index-transact-sql?view=sql-server-ver17"
+      ],
+      [
+        "Filtered indexes",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/indexes/create-filtered-indexes?view=sql-server-ver17"
+      ]
+    ]
+  },
+  {
+    "key": "04",
+    "by": "Microsoft Learn",
+    "links": [
+      [
+        "Query Store monitoring",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/performance/monitoring-performance-by-using-the-query-store?view=sql-server-ver17"
+      ],
+      [
+        "Collection model",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/performance/how-query-store-collects-data?view=sql-server-ver17"
+      ],
+      [
+        "Best practices",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/performance/manage-the-query-store?view=sql-server-ver17"
+      ]
+    ]
+  },
+  {
+    "key": "05",
+    "by": "Microsoft Learn",
+    "links": [
+      [
+        "Runtime statistics",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-catalog-views/sys-query-store-runtime-stats-transact-sql?view=sql-server-ver17"
+      ],
+      [
+        "Wait categories",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-catalog-views/sys-query-store-wait-stats-transact-sql?view=sql-server-ver17"
+      ],
+      [
+        "Database options",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-catalog-views/sys-database-query-store-options-transact-sql?view=sql-server-ver17"
+      ]
+    ]
+  },
+  {
+    "key": "06",
+    "by": "Microsoft Learn",
+    "links": [
+      [
+        "Query identity",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-catalog-views/sys-query-store-query-transact-sql?view=sql-server-ver17"
+      ],
+      [
+        "Query text permissions",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-catalog-views/sys-query-store-query-text-transact-sql?view=sql-server-ver17"
+      ],
+      [
+        "Plans",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-catalog-views/sys-query-store-plan-transact-sql?view=sql-server-ver17"
+      ]
+    ]
+  },
+  {
+    "key": "07",
+    "by": "Microsoft Learn",
+    "links": [
+      [
+        "Index usage",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-objects/sys-dm-db-index-usage-stats-transact-sql?view=sql-server-ver17"
+      ],
+      [
+        "Index columns",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-catalog-views/sys-index-columns-transact-sql?view=sql-server-ver17"
+      ],
+      [
+        "Partition statistics",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-objects/sys-dm-db-partition-stats-transact-sql?view=sql-server-ver17"
+      ]
+    ]
+  },
+  {
+    "key": "08",
+    "by": "Microsoft Learn",
+    "links": [
+      [
+        "Missing-index columns",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-objects/sys-dm-db-missing-index-columns-transact-sql?view=sql-server-ver17"
+      ],
+      [
+        "Group-to-query statistics",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-objects/sys-dm-db-missing-index-group-stats-query-transact-sql?view=sql-server-ver17"
+      ]
+    ]
+  },
+  {
+    "key": "09",
+    "by": "Microsoft Learn",
+    "links": [
+      [
+        "Statistics",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/statistics/statistics?view=sql-server-ver17"
+      ],
+      [
+        "Statistics properties",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-objects/sys-dm-db-stats-properties-transact-sql?view=sql-server-ver17"
+      ],
+      [
+        "Index operations",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-objects/sys-dm-db-index-operational-stats-transact-sql?view=sql-server-ver17"
+      ]
+    ]
+  },
+  {
+    "key": "10",
+    "by": "Microsoft Learn",
+    "links": [
+      [
+        "Instance waits",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-objects/sys-dm-os-wait-stats-transact-sql?view=sql-server-ver17"
+      ],
+      [
+        "Plan cache statistics",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-objects/sys-dm-exec-query-stats-transact-sql?view=sql-server-ver17"
+      ],
+      [
+        "Blocking",
+        "https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/performance/understand-resolve-blocking"
+      ]
+    ]
+  },
+  {
+    "key": "11",
+    "by": "Microsoft Learn",
+    "links": [
+      [
+        "system_health",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/extended-events/use-the-system-health-session?view=sql-server-ver17"
+      ],
+      [
+        "Reading XEL files",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-functions/sys-fn-xe-file-target-read-file-transact-sql?view=sql-server-ver17"
+      ],
+      [
+        "Error log access",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-readerrorlog-transact-sql?view=sql-server-ver17"
+      ]
+    ]
+  },
+  {
+    "key": "12",
+    "by": "Microsoft Learn",
+    "links": [
+      [
+        "Execution plans",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/performance/execution-plans?view=sql-server-ver17"
+      ],
+      [
+        "Showplan operators",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/showplan-logical-and-physical-operators-reference?view=sql-server-ver17"
+      ],
+      [
+        "Last actual plan",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-objects/sys-dm-exec-query-plan-stats-transact-sql?view=azuresqldb-current&viewFallbackFrom=sql-server-ver17"
+      ]
+    ]
+  },
+  {
+    "key": "13",
+    "by": "Microsoft Learn",
+    "links": [
+      [
+        "Parameter Sensitive Plan",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/performance/parameter-sensitive-plan-optimization?view=sql-server-ver17"
+      ],
+      [
+        "Optional parameters",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/performance/optional-parameter-optimization?view=sql-server-ver17"
+      ],
+      [
+        "Query variants",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-catalog-views/sys-query-store-query-variant?view=sql-server-ver16"
+      ]
+    ]
+  },
+  {
+    "key": "14",
+    "by": "Microsoft Learn",
+    "links": [
+      [
+        "SARGable predicates",
+        "https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/performance/troubleshoot-high-cpu-usage-issues"
+      ],
+      [
+        "Query profiling",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/performance/query-profiling-infrastructure?view=sql-server-ver17"
+      ],
+      [
+        "Query Store replicas",
+        "https://learn.microsoft.com/en-us/sql/relational-databases/system-catalog-views/sys-query-store-replicas?view=sql-server-ver17"
+      ]
+    ]
+  },
+  {
+    "key": "15",
+    "by": "Microsoft",
+    "links": [
+      [
+        "SqlClient TLS",
+        "https://learn.microsoft.com/en-us/sql/connect/ado-net/encryption-and-certificate-validation?view=sql-server-ver17"
+      ],
+      [
+        "ScriptDOM",
+        "https://github.com/microsoft/SqlScriptDOM"
+      ],
+      [
+        ".NET release support",
+        "https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core"
+      ]
+    ]
+  },
+  {
+    "key": "16",
+    "by": "Pinal Dave",
+    "links": [
+      [
+        "Three checks for missing indexes",
+        "https://blog.sqlauthority.com/2019/11/12/missing-index-suggestions-three-checks-before-you-create-one/"
+      ],
+      [
+        "Index lock waits",
+        "https://blog.sqlauthority.com/2021/01/18/finding-the-indexes-behind-lock-waits-with-operational-stats/"
+      ]
+    ]
+  },
+  {
+    "key": "17",
+    "by": "Brent Ozar",
+    "links": [
+      [
+        "Index recommendation pitfalls",
+        "https://www.brentozar.com/archive/2019/11/the-problems-with-sql-servers-index-recommendations/"
+      ],
+      [
+        "sp_BlitzIndex",
+        "https://www.brentozar.com/blitzindex/"
+      ],
+      [
+        "First Responder Kit",
+        "https://github.com/BrentOzarULTD/SQL-Server-First-Responder-Kit"
+      ]
+    ]
+  },
+  {
+    "key": "18",
+    "by": "Erik Darling",
+    "links": [
+      [
+        "Key order and seeks",
+        "https://erikdarling.com/before-you-ship/key-order-decides-the-seek/"
+      ],
+      [
+        "Wait analysis in sp_QuickieStore",
+        "https://erikdarling.com/sp_quickiestore-searching-for-wait-stats/"
+      ],
+      [
+        "DarlingData",
+        "https://github.com/erikdarlingdata/DarlingData"
+      ]
+    ]
+  },
+  {
+    "key": "19",
+    "by": "Paul Randal",
+    "links": [
+      [
+        "Workload indexing",
+        "https://www.sqlskills.com/blogs/paul/sql101-indexing-strategies-for-sql-server-performance/"
+      ],
+      [
+        "Wait statistics reference",
+        "https://www.sqlskills.com/help/waits/"
+      ]
+    ]
+  },
+  {
+    "key": "20",
+    "by": "Tripp & Farley",
+    "links": [
+      [
+        "Kimberly Tripp on clustering keys",
+        "https://www.sqlskills.com/blogs/kimberly/more-considerations-for-the-clustering-key-the-clustered-index-debate-continues/"
+      ],
+      [
+        "Rob Farley on keys and INCLUDE",
+        "https://sqlperformance.com/2014/07/sql-indexes/new-index-columns-key-vs-include"
+      ]
+    ]
+  },
+  {
+    "key": "21",
+    "by": "White & Sommarskog",
+    "links": [
+      [
+        "Paul White on parameter sniffing",
+        "https://www.sql.kiwi/2013/08/parameter-sniffing-embedding-and/"
+      ],
+      [
+        "Erland Sommarskog on dynamic search",
+        "https://www.sommarskog.se/dyn-search.html"
+      ]
+    ]
+  },
+  {
+    "key": "22",
+    "by": "Adam Machanic",
+    "links": [
+      [
+        "sp_WhoIsActive and its license",
+        "https://github.com/amachanic/sp_whoisactive"
+      ]
+    ]
+  },
+  {
+    "key": "23",
+    "by": "Wang et al. · 2026",
+    "links": [
+      [
+        "Evaluating the Practical Effectiveness of LLM-Driven Index Tuning on Microsoft SQL Server",
+        "https://www.microsoft.com/en-us/research/publication/evaluating-the-practical-effectiveness-of-llm-driven-index-tuning-with-microsoft-database-tuning-advisor/"
+      ],
+      [
+        "Open paper",
+        "https://arxiv.org/abs/2603.09181"
+      ]
+    ]
+  },
+  {
+    "key": "24",
+    "by": "Wu et al. · 2025",
+    "links": [
+      [
+        "Understanding and Detecting Query Performance Regression in Practical Index Tuning",
+        "https://www.microsoft.com/en-us/research/publication/understanding-and-detecting-query-performance-regression-in-practical-index-tuning/"
+      ]
+    ]
+  },
+  {
+    "key": "25",
+    "by": "Microsoft Research",
+    "links": [
+      [
+        "Cost-driven index selection, VLDB 1997",
+        "https://www.microsoft.com/en-us/research/publication/an-efficient-cost-driven-index-selection-tool-for-microsoft-sql-server/"
+      ],
+      [
+        "DISTILL on candidate filtering",
+        "https://www.microsoft.com/en-us/research/publication/distill/"
+      ]
+    ]
+  },
+  {
+    "key": "26",
+    "by": "Ollama",
+    "links": [
+      [
+        "Schema-constrained local responses",
+        "https://docs.ollama.com/capabilities/structured-outputs"
+      ],
+      [
+        "Local-only mode and network binding",
+        "https://docs.ollama.com/faq"
+      ]
+    ]
+  },
+  {
+    "key": "27",
+    "by": "OWASP",
+    "links": [
+      [
+        "Indirect prompt injection and mitigation",
+        "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"
+      ]
+    ]
+  },
+  {
+    "key": "28",
+    "by": "Microsoft samples",
+    "links": [
+      [
+        "AdventureWorks",
+        "https://learn.microsoft.com/en-us/sql/samples/adventureworks-install-configure?view=sql-server-ver17"
+      ],
+      [
+        "WideWorldImporters and drivers",
+        "https://github.com/microsoft/sql-server-samples/blob/master/samples/databases/wide-world-importers/README.md"
+      ],
+      [
+        "Query Store demos",
+        "https://github.com/microsoft/sql-server-samples/blob/master/samples/features/query-store/README.md"
+      ]
+    ]
+  }
+]

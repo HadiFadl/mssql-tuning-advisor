@@ -1,0 +1,106 @@
+{
+  "synthetic": true,
+  "input_kind": "aggregated_milliseconds",
+  "db_epoch": "demo-1",
+  "window": {
+    "start_utc": "2026-01-05T08:00:00Z",
+    "end_utc": "2026-01-05T10:00:00Z",
+    "complete": true
+  },
+  "runtime": [
+    {
+      "interval_id": 1,
+      "query_id": 42,
+      "plan_id": 420,
+      "execution_type": 0,
+      "calls": 600,
+      "cpu_ms": 12000,
+      "duration_ms": 90000,
+      "read_pages": 600000
+    },
+    {
+      "interval_id": 2,
+      "query_id": 42,
+      "plan_id": 420,
+      "execution_type": 0,
+      "calls": 600,
+      "cpu_ms": 24000,
+      "duration_ms": 150000,
+      "read_pages": 1200000
+    },
+    {
+      "interval_id": 1,
+      "query_id": 77,
+      "plan_id": 770,
+      "execution_type": 0,
+      "calls": 1500,
+      "cpu_ms": 72000,
+      "duration_ms": 480000,
+      "read_pages": 5100000
+    },
+    {
+      "interval_id": 2,
+      "query_id": 77,
+      "plan_id": 770,
+      "execution_type": 0,
+      "calls": 1500,
+      "cpu_ms": 72000,
+      "duration_ms": 480000,
+      "read_pages": 5100000
+    },
+    {
+      "interval_id": 2,
+      "query_id": 42,
+      "plan_id": 420,
+      "execution_type": 3,
+      "calls": 5,
+      "cpu_ms": 10,
+      "duration_ms": 3000,
+      "read_pages": 500
+    },
+    {
+      "interval_id": 2,
+      "query_id": 42,
+      "plan_id": 420,
+      "execution_type": 4,
+      "calls": 1,
+      "cpu_ms": 1.2,
+      "duration_ms": 3,
+      "read_pages": 20
+    }
+  ],
+  "waits": [
+    {
+      "interval_id": 1,
+      "plan_id": 420,
+      "execution_type": 0,
+      "wait_category": 6,
+      "category_name": "Buffer IO",
+      "wait_ms": 2000
+    },
+    {
+      "interval_id": 1,
+      "plan_id": 420,
+      "execution_type": 0,
+      "wait_category": 3,
+      "category_name": "Lock",
+      "wait_ms": 150
+    },
+    {
+      "interval_id": 2,
+      "plan_id": 420,
+      "execution_type": 0,
+      "wait_category": 6,
+      "category_name": "Buffer IO",
+      "wait_ms": 1600
+    },
+    {
+      "interval_id": 2,
+      "plan_id": 420,
+      "execution_type": 3,
+      "wait_category": 3,
+      "category_name": "Lock",
+      "wait_ms": 5000
+    }
+  ]
+}

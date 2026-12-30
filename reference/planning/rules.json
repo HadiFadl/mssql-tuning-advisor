@@ -1,0 +1,241 @@
+[
+  {
+    "id": "REG-01",
+    "version": "0.1",
+    "title": "Performance regression",
+    "status": "design_proposal",
+    "scope": "SQL Server 2022, standalone primary, compatibility checked per feature",
+    "ownerRole": "DBA reviewer",
+    "sourceReviewDate": "2026-12-30",
+    "sources": [
+      "04",
+      "05",
+      "13",
+      "24"
+    ],
+    "requires": [
+      "matched_windows",
+      "same_context",
+      "runtime_aggregates"
+    ],
+    "condition": "Screen per-call duration ratio >= 1.50, both counts >= 30 and excess >= 30000 ms. Compare plan versions and release history.",
+    "action": "inspect_plan_and_mix",
+    "negativeCase": "More calls at unchanged per-call cost",
+    "positiveCase": "A repeated query slows after a plan change",
+    "validation": "Check elapsed, reads and CPU by plan and parameter cohort.",
+    "withMissingEvidence": "abstain_or_request_evidence",
+    "canExecute": false
+  },
+  {
+    "id": "LOCK-01",
+    "version": "0.1",
+    "title": "Blocking investigation",
+    "status": "design_proposal",
+    "scope": "SQL Server 2022, standalone primary, compatibility checked per feature",
+    "ownerRole": "DBA reviewer",
+    "sourceReviewDate": "2026-12-30",
+    "sources": [
+      "10",
+      "11",
+      "16",
+      "18",
+      "22"
+    ],
+    "requires": [
+      "query_lock_waits",
+      "concurrent_incident_window"
+    ],
+    "condition": "Queue a blocking investigation. Name an owner only with contemporaneous lock-chain or XE evidence.",
+    "action": "trace_transaction",
+    "negativeCase": "Only instance-level waits exist",
+    "positiveCase": "A repeated blocker holds a transaction across calls",
+    "validation": "Follow blocking edges with cycle detection, handle special negative session IDs and inspect sleeping open transactions.",
+    "withMissingEvidence": "abstain_or_request_evidence",
+    "canExecute": false
+  },
+  {
+    "id": "QRY-01",
+    "version": "0.1",
+    "title": "Year expression on indexed temporal column",
+    "status": "design_proposal",
+    "scope": "SQL Server 2022, standalone primary, compatibility checked per feature",
+    "ownerRole": "DBA reviewer",
+    "sourceReviewDate": "2026-12-30",
+    "sources": [
+      "12",
+      "14",
+      "20"
+    ],
+    "requires": [
+      "bound_year_predicate",
+      "type_info",
+      "access_cost",
+      "date_domain"
+    ],
+    "condition": "For a UTC datetime2 column and supported annual range, propose a typed half-open interval in the application.",
+    "action": "test_rewrite",
+    "negativeCase": "Local date semantics or input year 9999 unresolved",
+    "positiveCase": "Repeated YEAR residual on covered time key",
+    "validation": "Compare multisets, ties, first instant, end exclusion, leap day, NULL and parameter cohorts.",
+    "withMissingEvidence": "abstain_or_request_evidence",
+    "canExecute": false
+  },
+  {
+    "id": "PAR-01",
+    "version": "0.1",
+    "title": "Parameter response",
+    "status": "design_proposal",
+    "scope": "SQL Server 2022, standalone primary, compatibility checked per feature",
+    "ownerRole": "DBA reviewer",
+    "sourceReviewDate": "2026-12-30",
+    "sources": [
+      "13",
+      "21"
+    ],
+    "requires": [
+      "runtime_history",
+      "parameter_or_variant_evidence"
+    ],
+    "condition": "Compare skew, compile order and expected dispatcher variants. Check compatibility, settings and chosen plan.",
+    "action": "compare_parameter_buckets",
+    "negativeCase": "Two efficient variants are working as intended",
+    "positiveCase": "Sparse and dense values consistently favor different plans",
+    "validation": "Test scarce, common and NULL parameters in both orders on a copy.",
+    "withMissingEvidence": "abstain_or_request_evidence",
+    "canExecute": false
+  },
+  {
+    "id": "EST-01",
+    "version": "0.1",
+    "title": "Cardinality mismatch",
+    "status": "design_proposal",
+    "scope": "SQL Server 2022, standalone primary, compatibility checked per feature",
+    "ownerRole": "DBA reviewer",
+    "sourceReviewDate": "2026-12-30",
+    "sources": [
+      "09",
+      "12"
+    ],
+    "requires": [
+      "actual_plan",
+      "matched_node_scope",
+      "statistics_context"
+    ],
+    "condition": "Start at the first material mismatch using compatible execution counts. Check column correlation, sample and skew.",
+    "action": "inspect_statistics",
+    "negativeCase": "Only a compiled estimate is available",
+    "positiveCase": "Actual executions reveal a large early underestimate",
+    "validation": "Reproduce under different data distributions and compare estimates.",
+    "withMissingEvidence": "abstain_or_request_evidence",
+    "canExecute": false
+  },
+  {
+    "id": "MEM-01",
+    "version": "0.1",
+    "title": "Grant pressure or spill",
+    "status": "design_proposal",
+    "scope": "SQL Server 2022, standalone primary, compatibility checked per feature",
+    "ownerRole": "DBA reviewer",
+    "sourceReviewDate": "2026-12-30",
+    "sources": [
+      "10",
+      "12",
+      "14"
+    ],
+    "requires": [
+      "observed_spill_or_grant_queue",
+      "bound_plan"
+    ],
+    "condition": "Check contributing sort or hash inputs and actual estimates. Separate a local spill from concurrent memory pressure.",
+    "action": "inspect_grant_and_projection",
+    "negativeCase": "An estimated sort without a spill",
+    "positiveCase": "A large underestimated join spills during concurrent load",
+    "validation": "Measure spill volume, runtime, requested and granted memory under matched load.",
+    "withMissingEvidence": "abstain_or_request_evidence",
+    "canExecute": false
+  },
+  {
+    "id": "IO-01",
+    "version": "0.1",
+    "title": "Storage and logical reads",
+    "status": "design_proposal",
+    "scope": "SQL Server 2022, standalone primary, compatibility checked per feature",
+    "ownerRole": "DBA reviewer",
+    "sourceReviewDate": "2026-12-30",
+    "sources": [
+      "07",
+      "10",
+      "19"
+    ],
+    "requires": [
+      "per_query_reads",
+      "matched_io_deltas"
+    ],
+    "condition": "Correlate changes in logical reads and timed file deltas. Distinguish disk I/O, log flushes and memory latches.",
+    "action": "inspect_access_and_storage",
+    "negativeCase": "Instance-only I/O rise from a backup",
+    "positiveCase": "The target workload increases reads when a plan changes",
+    "validation": "Capture comparable per-file and per-query evidence. No causal claim from correlation.",
+    "withMissingEvidence": "abstain_or_request_evidence",
+    "canExecute": false
+  },
+  {
+    "id": "IDX-01",
+    "version": "0.1",
+    "title": "Additive rowstore candidate",
+    "status": "design_proposal",
+    "scope": "SQL Server 2022, standalone primary, compatibility checked per feature",
+    "ownerRole": "DBA reviewer",
+    "sourceReviewDate": "2026-12-30",
+    "sources": [
+      "02",
+      "03",
+      "08",
+      "16",
+      "17",
+      "18",
+      "25"
+    ],
+    "requires": [
+      "bound_access",
+      "current_catalog",
+      "workload_cost",
+      "eligibility"
+    ],
+    "condition": "Enumerate useful equality prefixes and range or order variants. Retain a narrow and a minimal covering option.",
+    "action": "compare_index_in_lab",
+    "negativeCase": "Only a transient unbound missing-index hint",
+    "positiveCase": "Several high-cost queries share a useful prefix",
+    "validation": "Verify plan choices and write costs across the portfolio including critical negative controls.",
+    "withMissingEvidence": "abstain_or_request_evidence",
+    "canExecute": false
+  },
+  {
+    "id": "IDX-02",
+    "version": "0.1",
+    "title": "Existing coverage",
+    "status": "design_proposal",
+    "scope": "SQL Server 2022, standalone primary, compatibility checked per feature",
+    "ownerRole": "DBA reviewer",
+    "sourceReviewDate": "2026-12-30",
+    "sources": [
+      "03",
+      "07",
+      "16",
+      "17",
+      "20"
+    ],
+    "requires": [
+      "fresh_complete_catalog",
+      "candidate_roles",
+      "implicit_locator"
+    ],
+    "condition": "Compare leading keys and order, filter implication and leaf coverage. Keep protected and unique objects distinct.",
+    "action": "suppress_duplicate_or_review",
+    "negativeCase": "Only a filtered or disabled index matches",
+    "positiveCase": "The ordinary enabled index already covers the required shape",
+    "validation": "Verify the statement can use the existing design, with unchanged results under all parameters.",
+    "withMissingEvidence": "abstain_or_request_evidence",
+    "canExecute": false
+  }
+]

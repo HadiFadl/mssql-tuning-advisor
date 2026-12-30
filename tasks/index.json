@@ -1,0 +1,347 @@
+[
+  {
+    "id": "T01",
+    "milestone": "M1",
+    "title": "Create the .NET workspace",
+    "source": [
+      "A01"
+    ],
+    "after": [],
+    "lane": "offline",
+    "optional": false
+  },
+  {
+    "id": "T02",
+    "milestone": "M1",
+    "title": "Port the workload mathematics",
+    "source": [
+      "A01",
+      "A04"
+    ],
+    "after": [
+      "T01"
+    ],
+    "lane": "offline",
+    "optional": false
+  },
+  {
+    "id": "T03",
+    "milestone": "M1",
+    "title": "Build the first evidence-backed recommendation",
+    "source": [
+      "C02",
+      "D01"
+    ],
+    "after": [
+      "T02"
+    ],
+    "lane": "offline",
+    "optional": false
+  },
+  {
+    "id": "T04",
+    "milestone": "M1",
+    "title": "Expose a fixture-only review API",
+    "source": [
+      "A04",
+      "D02"
+    ],
+    "after": [
+      "T03"
+    ],
+    "lane": "offline",
+    "optional": false
+  },
+  {
+    "id": "T05",
+    "milestone": "M1",
+    "title": "Demonstrate Q42 in a browser",
+    "source": [
+      "A04",
+      "D02"
+    ],
+    "after": [
+      "T04"
+    ],
+    "lane": "offline",
+    "optional": false
+  },
+  {
+    "id": "T06",
+    "milestone": "M2",
+    "title": "Prepare an isolated SQL Server lab",
+    "source": [
+      "A02"
+    ],
+    "after": [],
+    "lane": "lab",
+    "optional": false
+  },
+  {
+    "id": "T07",
+    "milestone": "M2",
+    "title": "Implement the worker connection boundary",
+    "source": [
+      "A03"
+    ],
+    "after": [
+      "T01"
+    ],
+    "lane": "offline",
+    "optional": false
+  },
+  {
+    "id": "T08",
+    "milestone": "M2",
+    "title": "Collect complete runtime and wait intervals",
+    "source": [
+      "A04"
+    ],
+    "after": [
+      "T02",
+      "T07"
+    ],
+    "lane": "offline",
+    "optional": false
+  },
+  {
+    "id": "T09",
+    "milestone": "M2",
+    "title": "Reconcile the first live lab report",
+    "source": [
+      "A03",
+      "A04"
+    ],
+    "after": [
+      "T05",
+      "T06",
+      "T08"
+    ],
+    "lane": "lab",
+    "optional": false
+  },
+  {
+    "id": "T10",
+    "milestone": "M3",
+    "title": "Persist facts with replay-safe transactions",
+    "source": [
+      "B01"
+    ],
+    "after": [
+      "T08"
+    ],
+    "lane": "store",
+    "optional": false
+  },
+  {
+    "id": "T11",
+    "milestone": "M3",
+    "title": "Capture index definitions, hints and counter history",
+    "source": [
+      "B02"
+    ],
+    "after": [
+      "T08"
+    ],
+    "lane": "offline",
+    "optional": false
+  },
+  {
+    "id": "T12",
+    "milestone": "M3",
+    "title": "Schedule collection and measure its cost",
+    "source": [
+      "B01",
+      "B02",
+      "B03"
+    ],
+    "after": [
+      "T09",
+      "T10",
+      "T11"
+    ],
+    "lane": "lab",
+    "optional": false
+  },
+  {
+    "id": "T13",
+    "milestone": "M4",
+    "title": "Bind T-SQL and extract safe Showplan features",
+    "source": [
+      "C01"
+    ],
+    "after": [
+      "T11"
+    ],
+    "lane": "offline",
+    "optional": false
+  },
+  {
+    "id": "T14",
+    "milestone": "M4",
+    "title": "Diagnose regression, blocking and query shape",
+    "source": [
+      "C02",
+      "C03"
+    ],
+    "after": [
+      "T03",
+      "T13"
+    ],
+    "lane": "offline",
+    "optional": false
+  },
+  {
+    "id": "T15",
+    "milestone": "M4",
+    "title": "Compare and consolidate index alternatives",
+    "source": [
+      "D01"
+    ],
+    "after": [
+      "T03",
+      "T13"
+    ],
+    "lane": "offline",
+    "optional": false
+  },
+  {
+    "id": "T16",
+    "milestone": "M4",
+    "title": "Deliver the query and index review queue",
+    "source": [
+      "C03",
+      "D02"
+    ],
+    "after": [
+      "T05",
+      "T14",
+      "T15"
+    ],
+    "lane": "offline",
+    "optional": false
+  },
+  {
+    "id": "T17",
+    "milestone": "M5",
+    "title": "Secure reviews and release the internal MVP",
+    "source": [
+      "E01",
+      "C03"
+    ],
+    "after": [
+      "T12",
+      "T16"
+    ],
+    "lane": "lab",
+    "optional": false
+  },
+  {
+    "id": "T18",
+    "milestone": "M5",
+    "title": "Add scoped event and error-log context",
+    "source": [
+      "E02"
+    ],
+    "after": [
+      "T17"
+    ],
+    "lane": "lab",
+    "optional": true
+  },
+  {
+    "id": "T19",
+    "milestone": "M5",
+    "title": "Expand the diagnostic rules",
+    "source": [
+      "C02",
+      "C03"
+    ],
+    "after": [
+      "T14",
+      "T15"
+    ],
+    "lane": "offline",
+    "optional": true
+  },
+  {
+    "id": "T20",
+    "milestone": "M6",
+    "title": "Build an isolated performance and correctness harness",
+    "source": [
+      "F01"
+    ],
+    "after": [
+      "T17"
+    ],
+    "lane": "lab",
+    "optional": false
+  },
+  {
+    "id": "T21",
+    "milestone": "M6",
+    "title": "Run the DTA comparison and report uncertainty",
+    "source": [
+      "F02"
+    ],
+    "after": [
+      "T20"
+    ],
+    "lane": "lab",
+    "optional": false
+  },
+  {
+    "id": "T22",
+    "milestone": "M7",
+    "title": "Evaluate optional local model reasoning",
+    "source": [
+      "G01"
+    ],
+    "after": [
+      "T17",
+      "T20"
+    ],
+    "lane": "model",
+    "optional": true
+  },
+  {
+    "id": "T23",
+    "milestone": "M7",
+    "title": "Verify engine compatibility by capability",
+    "source": [
+      "G02"
+    ],
+    "after": [
+      "T17"
+    ],
+    "lane": "lab",
+    "optional": true
+  },
+  {
+    "id": "T24",
+    "milestone": "M8",
+    "title": "Prepare an observation-only release candidate",
+    "source": [
+      "H01"
+    ],
+    "after": [
+      "T17",
+      "T21"
+    ],
+    "lane": "lab",
+    "optional": false
+  },
+  {
+    "id": "T25",
+    "milestone": "M8",
+    "title": "Observe a separately authorized pilot",
+    "source": [
+      "H01"
+    ],
+    "after": [
+      "T24"
+    ],
+    "lane": "pilot",
+    "optional": false
+  }
+]

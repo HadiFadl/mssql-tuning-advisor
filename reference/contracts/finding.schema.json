@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Advisor read-only finding v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "synthetic",
+    "finding_id",
+    "db_epoch",
+    "window",
+    "rules",
+    "query_id",
+    "plan_ids",
+    "evidence",
+    "exposure_points",
+    "grade",
+    "review_status",
+    "proposed_test",
+    "reason_to_abstain",
+    "alternative",
+    "risk",
+    "validation",
+    "outcome_id",
+    "can_execute"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "finding_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "db_epoch": {
+      "type": "string",
+      "minLength": 1
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start_utc",
+        "end_utc",
+        "complete"
+      ],
+      "properties": {
+        "start_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "end_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "complete": {
+          "type": "boolean"
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "query_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "plan_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "source",
+          "statement"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "observed",
+              "estimated",
+              "inferred",
+              "unavailable"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "exposure_points": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "grade": {
+      "enum": [
+        "clue",
+        "corroborated",
+        "lab_verified"
+      ]
+    },
+    "review_status": {
+      "enum": [
+        "open",
+        "investigating",
+        "lab_requested",
+        "verified",
+        "inconclusive",
+        "rejected",
+        "snoozed",
+        "stale",
+        "externally_deployed",
+        "observed",
+        "regressed",
+        "rolled_back"
+      ]
+    },
+    "proposed_test": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason_to_abstain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "alternative": {
+      "type": "string",
+      "minLength": 1
+    },
+    "risk": {
+      "type": "string",
+      "minLength": 1
+    },
+    "validation": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "outcome_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "can_execute": {
+      "const": false
+    }
+  }
+}

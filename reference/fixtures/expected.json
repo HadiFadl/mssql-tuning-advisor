@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "query_id": 42,
+  "db_epoch": "demo-1",
+  "regular": {
+    "calls": 1200,
+    "cpu_ms": 36000.0,
+    "duration_ms": 240000.0,
+    "read_pages": 1800000.0
+  },
+  "all_regular": {
+    "calls": 4200,
+    "cpu_ms": 180000.0,
+    "duration_ms": 1200000.0,
+    "read_pages": 12000000.0
+  },
+  "wait_ms": {
+    "Buffer IO": 3600,
+    "Lock": 150
+  },
+  "mean_duration_ms": 200.0,
+  "priority_points": 18.5,
+  "action": "test_rewrite_suppress_covered_index",
+  "measured_savings": null
+}
