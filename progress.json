@@ -13,8 +13,16 @@
     "remaining": ""
   },
   "T02": {
-    "state": "pending",
-    "evidence": [],
+    "state": "done",
+    "evidence": [
+      "Implemented Advisor.Core/Workload typed raw-microsecond and pre-aggregated-millisecond inputs, strict JSON readers, execution-weighted grain aggregation, separate wait maps, grain-replacing replay, epoch-aware counter deltas, exposure scoring/ranking, and regression screening without reading expected.json or invoking Python.",
+      "python tools/plan.py check: 25 task records verified; 19 reference tests passed; fixture parity passed for 6 runtime and 4 wait groups with Q42 18.5 points and Q77 81.5 points.",
+      "dotnet build Advisor.slnx Debug and Release: succeeded with 0 warnings and 0 errors.",
+      "dotnet test Advisor.slnx Debug and Release: 64 passed, 0 failed, 0 skipped (Advisor.Core.Tests 60, Advisor.Api.Tests 1, Advisor.Collector.Tests 3).",
+      "Advisor.Core.Tests WorkloadReferenceTests verify Q42 regular/all-regular totals, mean duration 200 ms, exposure 18.5, Q77 exposure 81.5 and ranking above Q42, waits Buffer IO 3600 ms and Lock 150 ms, preserved aborted/failed categories, both fixture paths matching all grains and categories, mutated-total parity failure, and rejection of expected.json as input.",
+      "Advisor.Core.Tests WorkloadAggregationTests and WorkloadJsonValidationTests cover duplicate wait categories without runtime multiplication, execution-weighted split rows, replacement replay including waits and scope conflicts, conflicting plan and wait-category identity, incomplete windows, zero denominators and empty populations, missing waits, null/nonfinite/negative values, UTC window validation, counter resets, regression screen, and 32 malformed JSON mutation cases across both supplied formats.",
+      "T02 scope only: no T03 rules/decisions, SQL Server, PostgreSQL, external service or AI provider was added; next eligible task is T03."
+    ],
     "remaining": ""
   },
   "T03": {
