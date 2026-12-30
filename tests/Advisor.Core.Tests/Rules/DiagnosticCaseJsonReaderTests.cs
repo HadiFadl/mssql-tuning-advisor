@@ -32,9 +32,21 @@ public sealed class DiagnosticCaseJsonReaderTests
         Assert.True(index.Enabled);
         Assert.False(index.Filtered);
         Assert.False(index.Hypothetical);
+        Assert.False(index.IsClustered);
         Assert.NotNull(diagnosticCase.Evidence);
         Assert.Equal(3, diagnosticCase.Evidence!.Count);
         Assert.True(diagnosticCase.Evidence.ContainsKey("E1"));
+    }
+
+    [Fact]
+    public void Reference_fixture_without_clustered_field_keeps_clustered_status_unknown()
+    {
+        var diagnosticCase = DiagnosticCaseJsonReader.ReadCase(
+            TestFixtures.ReadText("reference/fixtures/orders.json"));
+
+        Assert.NotNull(diagnosticCase);
+        var index = Assert.Single(diagnosticCase.Indexes!);
+        Assert.Null(index.IsClustered);
     }
 
     [Fact]
@@ -148,6 +160,7 @@ public sealed class DiagnosticCaseJsonReaderTests
     [InlineData("""{ "synthetic": true, "case": { "query_id": 0 } }""")]
     [InlineData("""{ "synthetic": true, "case": { "query_id": -1 } }""")]
     [InlineData("""{ "synthetic": true, "case": { "query_id": 42, "bound": "yes" } }""")]
+    [InlineData("""{ "synthetic": true, "case": { "query_id": 42, "indexes": [ { "clustered": "no" } ] } }""")]
     [InlineData("""{ "synthetic": true, "case": { "query_id": 42, "clustered_key": [1, -2] } }""")]
     [InlineData("""{ "synthetic": true, "case": { "query_id": 42, "projection": "1,2" } }""")]
     [InlineData("""{ "synthetic": true, "case": { "query_id": 42, "indexes": {} } }""")]

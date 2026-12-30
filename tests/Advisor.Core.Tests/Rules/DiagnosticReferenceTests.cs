@@ -202,6 +202,7 @@ public sealed class DiagnosticReferenceTests
         }
 
         node["case"]!["query_id"] = 99;
+        node["case"]!["indexes"]![0]!["clustered"] = false;
         var json = TestFixtures.Serialize(node);
         var analysis = WorkloadAnalysis.Create(
             WorkloadAggregator.Aggregate(WorkloadJsonReader.ReadRaw(json)));

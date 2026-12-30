@@ -141,7 +141,7 @@ public static class DatePredicateDetector
             reasons.Add("The predicate column is not datetime2.");
         }
 
-        if (predicate.DateTime2Scale is < 0 or > 7)
+        if (predicate.DateTime2Scale is null or < 0 or > 7)
         {
             reasons.Add("The datetime2 scale is missing or outside 0..7.");
         }
@@ -201,7 +201,8 @@ public static class DatePredicateDetector
 
     private static DateRangeRewrite? BuildRewrite(DatePredicateFeature? predicate, int? validatedYear)
     {
-        if (predicate?.ColumnId is not int columnId)
+        if (predicate?.ColumnId is not int columnId
+            || predicate.DateTime2Scale is not int scale)
         {
             return null;
         }
@@ -223,9 +224,7 @@ public static class DatePredicateDetector
         var columnLabel = string.IsNullOrWhiteSpace(predicate.ColumnName)
             ? $"column {columnId}"
             : predicate.ColumnName!;
-        var sqlType = predicate.DateTime2Scale is int scale
-            ? $"datetime2({scale})"
-            : "datetime2";
+        var sqlType = $"datetime2({scale})";
         var startParameter = DateRangeRewrite.DefaultStartParameter;
         var endParameter = DateRangeRewrite.DefaultEndParameter;
 

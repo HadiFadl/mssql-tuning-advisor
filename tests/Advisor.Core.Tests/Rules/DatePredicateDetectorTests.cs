@@ -93,13 +93,15 @@ public sealed class DatePredicateDetectorTests
     }
 
     [Fact]
-    public void Generic_datetime2_without_scale_uses_unscaled_parameter_type()
+    public void Missing_datetime2_scale_is_rejected_instead_of_defaulting_to_datetime2()
     {
         var predicate = DiagnosticTestData.SupportedPredicate() with { DateTime2Scale = null };
         var detection = DatePredicateDetector.Detect(predicate);
 
-        Assert.True(detection.IsSupported);
-        Assert.Equal("datetime2", detection.Rewrite!.ParameterSqlType);
+        Assert.False(detection.IsSupported);
+        Assert.Null(detection.Rewrite);
+        Assert.Contains(detection.Reasons, reason => reason.Contains("scale is missing", StringComparison.Ordinal));
+        Assert.Null(DatePredicateDetector.TryCreateRewrite(predicate));
     }
 
     [Theory]

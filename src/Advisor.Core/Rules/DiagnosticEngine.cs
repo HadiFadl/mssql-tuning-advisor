@@ -60,7 +60,6 @@ public static class DiagnosticEngine
         string action;
         string reasonToAbstain;
         var manualReasons = new List<string>();
-        var missingReasons = new List<string>();
         var reasoning = new List<ReasoningStep>();
         var limitations = new List<string>
         {
@@ -70,6 +69,21 @@ public static class DiagnosticEngine
         var proposedActions = new List<ProposedAction>();
         var withheldActions = new List<WithheldAction>();
         var indexCandidates = new List<IndexCandidate>();
+
+        void AddCollectEvidence(string description, params string[] evidenceIds) =>
+            proposedActions.Add(new ProposedAction(
+                "collect_evidence",
+                description,
+                RequiresLab: false,
+                CanExecute: false,
+                evidenceIds));
+
+        void WithholdRecommendation(string description, string reason, params string[] evidenceIds) =>
+            withheldActions.Add(new WithheldAction(
+                "rewrite_and_index_recommendation",
+                description,
+                reason,
+                evidenceIds));
 
         if (diagnosticCase?.BlockingEvidence == true)
         {
@@ -88,11 +102,10 @@ public static class DiagnosticEngine
                 RequiresLab: false,
                 CanExecute: false,
                 ["E5", "E1"]));
-            withheldActions.Add(new WithheldAction(
-                "rewrite_and_index_recommendation",
+            WithholdRecommendation(
                 "Testing a date-range rewrite or comparing index alternatives.",
                 "Blocking evidence takes precedence over predicate and coverage decisions.",
-                ["E5"]));
+                ["E5"]);
         }
         else if (diagnosticCase is null)
         {
@@ -108,17 +121,13 @@ public static class DiagnosticEngine
                 "IDX-02 cannot evaluate existing coverage because no catalog snapshot was supplied.",
                 ["E2"]));
             limitations.Add("No rewrite or index recommendation is emitted until bound predicate and catalog evidence are captured.");
-            proposedActions.Add(new ProposedAction(
-                "collect_evidence",
+            AddCollectEvidence(
                 "Capture bound predicate features, UTC date semantics, a fresh catalog snapshot and repeated access cost for this query.",
-                RequiresLab: false,
-                CanExecute: false,
-                ["E2", "E3", "E4"]));
-            withheldActions.Add(new WithheldAction(
-                "rewrite_and_index_recommendation",
+                ["E2", "E3", "E4"]);
+            WithholdRecommendation(
                 "Proposing a rewrite or an index from exposure alone.",
                 "Exposure does not establish the predicate shape, catalog coverage or access cost.",
-                ["E1", "E2", "E3"]));
+                ["E1", "E2", "E3"]);
         }
         else if (repeats < 2)
         {
@@ -130,17 +139,13 @@ public static class DiagnosticEngine
                 $"Only {repeats} regular interval(s) were observed; repeated regular calls across at least two intervals are required before testing a rewrite.",
                 ["E1"]));
             limitations.Add("A single interval cannot establish repeated regular cost for this bounded rule.");
-            proposedActions.Add(new ProposedAction(
-                "collect_evidence",
+            AddCollectEvidence(
                 "Capture at least one more complete regular interval for this query.",
-                RequiresLab: false,
-                CanExecute: false,
-                ["E1"]));
-            withheldActions.Add(new WithheldAction(
-                "rewrite_and_index_recommendation",
+                ["E1"]);
+            WithholdRecommendation(
                 "Proposing a rewrite or index alternative.",
                 "Repeated regular intervals are not yet available.",
-                ["E1"]));
+                ["E1"]);
         }
         else if (!analysis.Window.Complete)
         {
@@ -152,17 +157,13 @@ public static class DiagnosticEngine
                 "The workload window is marked incomplete; diagnostic advice waits for complete interval coverage.",
                 ["E1"]));
             limitations.Add("Incomplete window coverage suppresses the priority score and withholds rewrite/index advice.");
-            proposedActions.Add(new ProposedAction(
-                "collect_evidence",
+            AddCollectEvidence(
                 "Collect complete interval coverage for the requested UTC window.",
-                RequiresLab: false,
-                CanExecute: false,
-                ["E1"]));
-            withheldActions.Add(new WithheldAction(
-                "rewrite_and_index_recommendation",
+                ["E1"]);
+            WithholdRecommendation(
                 "Proposing a rewrite or index alternative from an incomplete window.",
                 "The captured population is incomplete.",
-                ["E1"]));
+                ["E1"]);
         }
         else if (diagnosticCase.AccessCostConfirmed != true)
         {
@@ -174,17 +175,13 @@ public static class DiagnosticEngine
                 DiagnosticRuleIds.Predicate,
                 "The bounded rule requires confirmed access cost before recommending a rewrite test.",
                 ["E1"]));
-            proposedActions.Add(new ProposedAction(
-                "collect_evidence",
+            AddCollectEvidence(
                 "Confirm access cost from repeated regular executions and a bound compiled shape.",
-                RequiresLab: false,
-                CanExecute: false,
-                ["E1", "E4"]));
-            withheldActions.Add(new WithheldAction(
-                "rewrite_and_index_recommendation",
+                ["E1", "E4"]);
+            WithholdRecommendation(
                 "Proposing a rewrite or index alternative without confirmed access cost.",
                 "Access cost is not confirmed.",
-                ["E1", "E4"]));
+                ["E1", "E4"]);
         }
         else
         {
@@ -194,18 +191,14 @@ public static class DiagnosticEngine
                 action = DiagnosticActions.CollectMoreEvidence;
                 reasonToAbstain =
                     $"Insufficient evidence: required diagnostic metadata is missing ({string.Join(", ", missingMetadata)}).";
-                AddMissingMetadataReasoning(reasoning, diagnosticCase, missingMetadata);
-                proposedActions.Add(new ProposedAction(
-                    "collect_evidence",
+                AddMissingMetadataReasoning(reasoning, missingMetadata);
+                AddCollectEvidence(
                     $"Capture the missing pre-bound metadata: {string.Join(", ", missingMetadata)}.",
-                    RequiresLab: false,
-                    CanExecute: false,
-                    ["E2", "E3"]));
-                withheldActions.Add(new WithheldAction(
-                    "rewrite_and_index_recommendation",
+                    ["E2", "E3"]);
+                WithholdRecommendation(
                     "Proposing a rewrite or index alternative while required metadata is unknown.",
                     "Missing metadata is treated as unknown, not as a safe default.",
-                    ["E2", "E3"]));
+                    ["E2", "E3"]);
             }
             else
             {
@@ -229,11 +222,10 @@ public static class DiagnosticEngine
                         RequiresLab: false,
                         CanExecute: false,
                         ["E2", "E3"]));
-                    withheldActions.Add(new WithheldAction(
-                        "rewrite_and_index_recommendation",
+                    WithholdRecommendation(
                         "Guessing a rewrite boundary or treating an unverified index as equivalent.",
                         string.Join(" ", manualReasons),
-                        ["E2", "E3"]));
+                        ["E2", "E3"]);
                 }
                 else if (diagnosticCase.Projection is null
                     || diagnosticCase.ClusteredKey is null
@@ -248,17 +240,13 @@ public static class DiagnosticEngine
                         DiagnosticRuleIds.ExistingCoverage,
                         "IDX-02 cannot compare ordered keys, included columns and implicit clustered keys without a complete catalog snapshot.",
                         ["E2"]));
-                    proposedActions.Add(new ProposedAction(
-                        "collect_evidence",
+                    AddCollectEvidence(
                         "Capture a fresh complete catalog snapshot with keys, includes, clustered key, projection and column roles.",
-                        RequiresLab: false,
-                        CanExecute: false,
-                        ["E2"]));
-                    withheldActions.Add(new WithheldAction(
-                        "rewrite_and_index_recommendation",
+                        ["E2"]);
+                    WithholdRecommendation(
                         "Comparing existing index coverage from partial catalog metadata.",
                         "Catalog metadata is incomplete.",
-                        ["E2"]));
+                        ["E2"]);
                 }
                 else if (indexMetadataIssue is not null)
                 {
@@ -268,17 +256,13 @@ public static class DiagnosticEngine
                         DiagnosticRuleIds.ExistingCoverage,
                         $"IDX-02 cannot establish existing coverage: {indexMetadataIssue}",
                         ["E2"]));
-                    proposedActions.Add(new ProposedAction(
-                        "collect_evidence",
+                    AddCollectEvidence(
                         "Capture complete status, key and included-column metadata for every supplied index.",
-                        RequiresLab: false,
-                        CanExecute: false,
-                        ["E2"]));
-                    withheldActions.Add(new WithheldAction(
-                        "rewrite_and_index_recommendation",
+                        ["E2"]);
+                    WithholdRecommendation(
                         "Treating an incomplete index definition as equivalent coverage.",
                         indexMetadataIssue,
-                        ["E2"]));
+                        ["E2"]);
                 }
                 else if (detection is not { IsSupported: true })
                 {
@@ -298,16 +282,14 @@ public static class DiagnosticEngine
                         RequiresLab: false,
                         CanExecute: false,
                         ["E3"]));
-                    withheldActions.Add(new WithheldAction(
-                        "rewrite_and_index_recommendation",
+                    WithholdRecommendation(
                         "Generating a date-range rewrite for an unsupported predicate shape.",
                         string.Join(" ", detectionReasons),
-                        ["E3"]));
+                        ["E3"]);
                 }
                 else
                 {
                     var coverage = indexAnalysis!;
-                    var rewrite = detection.Rewrite!;
                     var equalityColumn = diagnosticCase.EqualityColumn!.Value;
                     var rangeColumn = diagnosticCase.RangeColumn!.Value;
 
@@ -661,7 +643,7 @@ public static class DiagnosticEngine
             parts.Add("existing indexes: " + string.Join(
                 "; ",
                 indexAnalysis.Indexes.Select(index =>
-                    $"{DescribeIndex(index)} keys [{string.Join(", ", index.Keys)}], includes [{string.Join(", ", index.Includes)}], enabled={FormatFlag(index.Enabled)}, filtered={FormatFlag(index.Filtered)}, hypothetical={FormatFlag(index.Hypothetical)}")));
+                    $"{DescribeIndex(index)} keys [{string.Join(", ", index.Keys)}], includes [{string.Join(", ", index.Includes)}], enabled={FormatFlag(index.Enabled)}, filtered={FormatFlag(index.Filtered)}, hypothetical={FormatFlag(index.Hypothetical)}, clustered={FormatFlag(index.IsClustered)}")));
         }
         else
         {
@@ -698,7 +680,6 @@ public static class DiagnosticEngine
 
     private static void AddMissingMetadataReasoning(
         List<ReasoningStep> reasoning,
-        DiagnosticCase diagnosticCase,
         IReadOnlyList<string> missing)
     {
         var predicateMissing = missing

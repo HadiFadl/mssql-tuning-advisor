@@ -15,7 +15,7 @@ internal static class DiagnosticTestData
         WorkloadAnalysis.Create(WorkloadAggregator.Aggregate(TestFixtures.AggregatedIntervalTotals()));
 
     public static DiagnosticCase Q42Case() =>
-        DiagnosticCaseJsonReader.ReadCase(TestFixtures.ReadText("reference/fixtures/orders.json"))
+        DiagnosticCaseJsonReader.ReadCase(TestFixtures.ReadText("fixtures/diagnostic_case_q42.json"))
         ?? throw new InvalidOperationException("Fixture case was not read.");
 
     public static DiagnosticFinding AnalyzeQ42(DiagnosticCase? diagnosticCase = null) =>

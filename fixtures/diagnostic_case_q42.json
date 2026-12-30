@@ -1,0 +1,46 @@
+{
+  "synthetic": true,
+  "case": {
+    "query_id": 42,
+    "object_id": 11,
+    "catalog_complete": true,
+    "schema_current": true,
+    "eligible_rowstore": true,
+    "bound": true,
+    "access_cost_confirmed": true,
+    "residual_year": true,
+    "utc_datetime2": true,
+    "validated_year_domain": true,
+    "blocking_evidence": false,
+    "clustered_key": [
+      1
+    ],
+    "equality_column": 2,
+    "range_column": 3,
+    "projection": [
+      1,
+      3,
+      4
+    ],
+    "indexes": [
+      {
+        "keys": [
+          2,
+          3
+        ],
+        "includes": [
+          4
+        ],
+        "enabled": true,
+        "filtered": false,
+        "hypothetical": false,
+        "clustered": false
+      }
+    ],
+    "evidence": {
+      "E1": "Two complete synthetic intervals include regular calls for Q42.",
+      "E2": "Catalog. Clustered key 1. Nonclustered keys 2 then 3. Includes 4.",
+      "E3": "Bound YEAR residual on UTC datetime2 column 3. Annual range is in the supported domain."
+    }
+  }
+}

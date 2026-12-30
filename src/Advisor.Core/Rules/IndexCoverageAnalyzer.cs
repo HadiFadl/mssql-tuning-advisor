@@ -21,7 +21,7 @@ public sealed record ExistingIndexAnalysis
 
     public bool? PrimaryKey { get; init; }
 
-    public bool IsClustered { get; init; }
+    public bool? IsClustered { get; init; }
 
     public bool MetadataComplete { get; init; }
 
@@ -138,7 +138,8 @@ public static class IndexCoverageAnalyzer
             && includes is not null
             && index.Enabled.HasValue
             && index.Filtered.HasValue
-            && index.Hypothetical.HasValue;
+            && index.Hypothetical.HasValue
+            && index.IsClustered.HasValue;
 
         if (keys is null)
         {
@@ -165,10 +166,15 @@ public static class IndexCoverageAnalyzer
             reasons.Add("Hypothetical status is missing.");
         }
 
+        if (!index.IsClustered.HasValue)
+        {
+            reasons.Add("Clustered/nonclustered index status is missing.");
+        }
+
         var isClustered = index.IsClustered == true;
-        IReadOnlyList<int> implicitClustered = isClustered
-            ? Array.Empty<int>()
-            : clusteredKey.Distinct().ToArray();
+        IReadOnlyList<int> implicitClustered = index.IsClustered == false
+            ? clusteredKey.Distinct().ToArray()
+            : Array.Empty<int>();
         var keyList = keys?.ToArray() ?? [];
         var includeList = includes?.Distinct().ToArray() ?? [];
 
@@ -263,7 +269,7 @@ public static class IndexCoverageAnalyzer
             Hypothetical = index.Hypothetical,
             Unique = index.Unique,
             PrimaryKey = index.PrimaryKey,
-            IsClustered = isClustered,
+            IsClustered = index.IsClustered,
             MetadataComplete = metadataComplete,
             ImplicitClusteredKeyColumns = implicitClustered,
             LeafCoverage = leafCoverage,

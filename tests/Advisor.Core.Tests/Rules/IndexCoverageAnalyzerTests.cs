@@ -154,6 +154,7 @@ public sealed class IndexCoverageAnalyzerTests
     [InlineData("enabled")]
     [InlineData("filtered")]
     [InlineData("hypothetical")]
+    [InlineData("clustered")]
     public void Missing_index_metadata_is_incomplete_and_never_equivalent(string missingField)
     {
         var index = DiagnosticTestData.CoveringIndex();
@@ -163,6 +164,7 @@ public sealed class IndexCoverageAnalyzerTests
             "includes" => index with { Includes = null },
             "enabled" => index with { Enabled = null },
             "filtered" => index with { Filtered = null },
+            "clustered" => index with { IsClustered = null },
             _ => index with { Hypothetical = null },
         };
 
@@ -174,6 +176,28 @@ public sealed class IndexCoverageAnalyzerTests
         Assert.False(analyzed.MetadataComplete);
         Assert.False(analyzed.SupportsRewrite);
         Assert.NotEmpty(analyzed.RejectionReasons);
+    }
+
+    [Fact]
+    public void Unknown_clustered_status_is_not_treated_as_confirmed_nonclustered_index()
+    {
+        var index = DiagnosticTestData.CoveringIndex() with
+        {
+            Includes = [],
+            IsClustered = null,
+        };
+
+        var analysis = IndexCoverageAnalyzer.Analyze(2, 3, [1, 2, 3], [1], [index]);
+
+        Assert.True(analysis.HasIncompleteIndexMetadata);
+        Assert.False(analysis.HasCoveringSupport);
+        var analyzed = Assert.Single(analysis.Indexes);
+        Assert.Null(analyzed.IsClustered);
+        Assert.False(analyzed.MetadataComplete);
+        Assert.Empty(analyzed.ImplicitClusteredKeyColumns);
+        Assert.Equal([1], analyzed.MissingProjectionColumns);
+        Assert.Contains(analyzed.RejectionReasons, reason =>
+            reason.Contains("Clustered/nonclustered index status is missing", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -214,6 +214,7 @@ public sealed class DiagnosticEngineTests
     [InlineData("enabled")]
     [InlineData("filtered")]
     [InlineData("hypothetical")]
+    [InlineData("clustered")]
     public void Incomplete_index_definition_abstains(string missingField)
     {
         var diagnosticCase = DiagnosticTestData.Q42Case();
@@ -224,6 +225,7 @@ public sealed class DiagnosticEngineTests
             "includes" => index with { Includes = null },
             "enabled" => index with { Enabled = null },
             "filtered" => index with { Filtered = null },
+            "clustered" => index with { IsClustered = null },
             _ => index with { Hypothetical = null },
         };
 
@@ -233,6 +235,36 @@ public sealed class DiagnosticEngineTests
         Assert.Equal(DiagnosticActions.CollectMoreEvidence, finding.Action);
         Assert.Null(finding.Rewrite);
         Assert.Contains("Index metadata is incomplete", finding.Finding.ReasonToAbstain, StringComparison.Ordinal);
+        if (missingField == "clustered")
+        {
+            Assert.Contains(
+                "Clustered/nonclustered index status is missing",
+                finding.Finding.ReasonToAbstain,
+                StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void Reference_fixture_missing_clustered_status_abstains_instead_of_suppressing_duplicate_index()
+    {
+        var analysis = DiagnosticTestData.RawOrdersAnalysis();
+        var referenceCase = DiagnosticCaseJsonReader.ReadCase(
+            TestFixtures.ReadText("reference/fixtures/orders.json"));
+        Assert.NotNull(referenceCase);
+        var index = Assert.Single(referenceCase.Indexes!);
+        Assert.Null(index.IsClustered);
+
+        var finding = DiagnosticEngine.Analyze(analysis, 42, referenceCase);
+
+        Assert.NotNull(finding);
+        DiagnosticTestData.AssertFindingContract(finding);
+        Assert.Equal(DiagnosticActions.CollectMoreEvidence, finding.Action);
+        Assert.Null(finding.Rewrite);
+        Assert.False(finding.IndexAnalysis!.HasCoveringSupport);
+        Assert.Contains(
+            "Clustered/nonclustered index status is missing",
+            finding.Finding.ReasonToAbstain,
+            StringComparison.Ordinal);
     }
 
     [Fact]

@@ -8,7 +8,8 @@
       "dotnet test Advisor.slnx --no-build: 6 passed, 0 failed, 0 skipped (Advisor.Core.Tests 2, Advisor.Api.Tests 1, Advisor.Collector.Tests 3); Release configuration build and test also passed 6/6.",
       "Loopback API check: GET http://127.0.0.1:5080/health returned 200 {\"status\":\"ok\",\"service\":\"Advisor.Api\"}; response contains no target or secret details.",
       "Inert worker check: startup with no registered targets logged the no-target message and held 0 TCP connections; the collector test's network probe saw zero network events and its control probe detected a real local connect attempt.",
-      "CI workflow .github/workflows/ci.yml runs python tools/plan.py check, locked restore, Release build and .NET tests; local startup is documented in docs/DEVELOPMENT.md."
+      "CI workflow .github/workflows/ci.yml runs python tools/plan.py check, locked restore, Release build and .NET tests; local startup is documented in docs/DEVELOPMENT.md.",
+      "Focused T01-T03 review: verified offline scaffold, loopback-only API and inert collector boundaries remain intact; CI workflow push trigger now covers both main and development."
     ],
     "remaining": ""
   },
@@ -21,7 +22,8 @@
       "dotnet test Advisor.slnx Debug and Release: 64 passed, 0 failed, 0 skipped (Advisor.Core.Tests 60, Advisor.Api.Tests 1, Advisor.Collector.Tests 3).",
       "Advisor.Core.Tests WorkloadReferenceTests verify Q42 regular/all-regular totals, mean duration 200 ms, exposure 18.5, Q77 exposure 81.5 and ranking above Q42, waits Buffer IO 3600 ms and Lock 150 ms, preserved aborted/failed categories, both fixture paths matching all grains and categories, mutated-total parity failure, and rejection of expected.json as input.",
       "Advisor.Core.Tests WorkloadAggregationTests and WorkloadJsonValidationTests cover duplicate wait categories without runtime multiplication, execution-weighted split rows, replacement replay including waits and scope conflicts, conflicting plan and wait-category identity, incomplete windows, zero denominators and empty populations, missing waits, null/nonfinite/negative values, UTC window validation, counter resets, regression screen, and 32 malformed JSON mutation cases across both supplied formats.",
-      "T02 scope only: no T03 rules/decisions, SQL Server, PostgreSQL, external service or AI provider was added; next eligible task is T03."
+      "T02 scope only: no T03 rules/decisions, SQL Server, PostgreSQL, external service or AI provider was added; next eligible task is T03.",
+      "Focused T01-T03 review: verified execution-weighted aggregation, raw microsecond versus aggregated millisecond handling, wait separation, counter-reset handling, incomplete-window score suppression, exposure scoring and T02 fixture parity (Q42 18.5, Q77 81.5) remain correct with no numerical changes."
     ],
     "remaining": ""
   },
@@ -35,7 +37,11 @@
       "Advisor.Core.Tests/Rules tests cover positive, negative, boundary and regression cases: DatePredicateDetectorTests (supported pattern, leap-day/year boundaries, year 0/9999 rejection, unsupported patterns/types/semantics/domain/scale), IndexCoverageAnalyzerTests (key order, includes, implicit clustered keys, index status and incomplete metadata), DiagnosticEngineTests (all action mappings, contract shape, determinism, no measured savings claims), DiagnosticReferenceTests (Q42/Q77, raw vs aggregated parity, unrelated query ID, T02 numerical preservation) and DiagnosticCaseJsonReaderTests (fixture reading and malformed input rejection).",
       "python tools/plan.py check: 25 task records verified; 19 reference tests passed; fixture parity passed (6 runtime, 4 wait groups; Q42 18.5, Q77 81.5).",
       "dotnet build Advisor.slnx Debug and Release: succeeded with 0 warnings and 0 errors. dotnet test Advisor.slnx Debug and Release: 187 passed, 0 failed, 0 skipped (Advisor.Core.Tests 183, Advisor.Api.Tests 1, Advisor.Collector.Tests 3).",
-      "T03 scope only: no API endpoint, database connection, AI provider, T04 work or measured performance claim was added; next eligible task is T04."
+      "T03 scope only: no API endpoint, database connection, AI provider, T04 work or measured performance claim was added; next eligible task is T04.",
+      "Focused T01-T03 review corrections: DatePredicateDetector now explicitly rejects a missing datetime2 scale instead of defaulting the rewrite parameter type, with a regression test; IndexCoverageAnalyzer now treats clustered/nonclustered status as required metadata, so an unknown status cannot silently provide implicit clustered locator coverage or suppress a duplicate index; DiagnosticCaseJsonReader validates the clustered field and malformed value tests cover it.",
+      "Reference fixture protection: reference/fixtures/orders.json remains unchanged; its case omits clustered status and now abstains (collect_more_evidence) instead of silently assuming nonclustered. Added fixtures/diagnostic_case_q42.json with explicit nonclustered status for Q42 reference parity, plus regression tests for unknown clustered status in analyzer, engine, reader and unrelated-query scenarios.",
+      "DiagnosticEngine maintainability review: removed unused locals and parameters, centralized repeated collect-evidence and withheld-recommendation action construction in local helpers, and included clustered status in E2 catalog evidence while preserving all existing actions, evidence IDs, contract fields and can_execute=false behavior.",
+      "Focused review verification: python tools/plan.py check (25 tasks, 19 reference tests, fixture parity Q42 18.5 / Q77 81.5); dotnet restore Advisor.slnx --locked-mode succeeded; Debug and Release builds succeeded with 0 warnings and 0 errors; Debug and Release dotnet test Advisor.slnx passed 193 tests, 0 failed, 0 skipped (Advisor.Core.Tests 189, Advisor.Api.Tests 1, Advisor.Collector.Tests 3). No T04 work was implemented and main was not merged."
     ],
     "remaining": ""
   },
