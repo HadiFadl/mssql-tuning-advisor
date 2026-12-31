@@ -20,8 +20,7 @@ public static class ApiApplication
         var app = builder.Build();
         app.Use(async (context, next) =>
         {
-            context.Response.Headers.CacheControl = "no-store";
-            context.Response.Headers.XContentTypeOptions = "nosniff";
+            ApplySecurityHeaders(context.Response);
             try
             {
                 await next();
@@ -35,6 +34,7 @@ public static class ApiApplication
                 if (!context.Response.HasStarted)
                 {
                     context.Response.Clear();
+                    ApplySecurityHeaders(context.Response);
                     context.Response.StatusCode = StatusCodes.Status500InternalServerError;
                     context.Response.ContentType = "application/json; charset=utf-8";
                     await context.Response.WriteAsJsonAsync(
@@ -71,18 +71,41 @@ public static class ApiApplication
         return app;
     }
 
+    private static void ApplySecurityHeaders(HttpResponse response)
+    {
+        response.Headers.CacheControl = "no-store";
+        response.Headers.XContentTypeOptions = "nosniff";
+    }
+
     private static void EnsureLoopbackBinding(IConfiguration configuration)
     {
+        var candidates = new List<string>();
         var configuredUrls = configuration["urls"]
             ?? configuration[WebHostDefaults.ServerUrlsKey];
-        if (string.IsNullOrWhiteSpace(configuredUrls))
+        if (!string.IsNullOrWhiteSpace(configuredUrls))
         {
-            return;
+            candidates.AddRange(configuredUrls.Split(
+                ';',
+                StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
         }
 
-        foreach (var candidate in configuredUrls.Split(
-                     ';',
-                     StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        foreach (var endpoint in configuration.GetSection("Kestrel:Endpoints").GetChildren())
+        {
+            var url = endpoint["Url"];
+            if (!string.IsNullOrWhiteSpace(url))
+            {
+                candidates.Add(url);
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(configuration["HTTP_PORTS"])
+            || !string.IsNullOrWhiteSpace(configuration["HTTPS_PORTS"]))
+        {
+            throw new InvalidOperationException(
+                "Advisor.Api demo mode must bind only to loopback addresses.");
+        }
+
+        foreach (var candidate in candidates)
         {
             if (!Uri.TryCreate(candidate, UriKind.Absolute, out var uri)
                 || uri.Scheme is not ("http" or "https")

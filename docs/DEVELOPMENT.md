@@ -21,7 +21,7 @@ dotnet test Advisor.slnx --no-build
 
 Each project commits a `packages.lock.json` file. CI restores with `--locked-mode`, so an unreviewed dependency change fails restore. After an intentional package version change, regenerate the locks locally with `dotnet restore Advisor.slnx --force-evaluate` and commit the updated lock files.
 
-On Windows, use `py -3` in place of `python` if necessary.
+On Windows, use `py -3` in place of `python` if necessary. To prepare an offline Python environment, run `prepare-python-offline.bat` from the repository root; it creates `.venv` using the installed Python without downloading packages and verifies the reference checks.
 
 ## Start the API
 
@@ -62,6 +62,8 @@ npm --prefix web run dev
 ```
 
 Open `http://127.0.0.1:5173`. The browser calls `/v1/...` on the Vite origin and the proxy forwards to `http://127.0.0.1:5080` by default. Set `VITE_API_TARGET=http://127.0.0.1:<port>` if the API listens elsewhere.
+
+On Windows, `start-advisor.bat` starts both the API and Vite in separate command windows, waits for them to respond, and opens the dashboard in the default browser. Optional arguments: `start-advisor.bat aggregated` selects the aggregated fixture, and `start-advisor.bat --no-browser` skips opening the browser. Close the spawned command windows to stop the application.
 
 Frontend checks from the repository root:
 

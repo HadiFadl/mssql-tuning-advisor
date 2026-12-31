@@ -2,7 +2,7 @@
 
 T04 exposes a read-only review API over bundled synthetic workloads. It has no database connection, no SQL execution route and no dependency on an AI provider. Every review response is marked `"synthetic": true` and every action/flag is advisory (`"can_execute": false`).
 
-The API binds to loopback only. Non-loopback `--urls` values (for example `http://0.0.0.0:5080` or a LAN address) are rejected at startup. Clients cannot submit file paths, URLs, SQL, bodies or query parameters; data endpoints return `400` when a query string or body is present.
+The API binds to loopback only. Non-loopback `--urls` values (for example `http://0.0.0.0:5080` or a LAN address), `Kestrel:Endpoints:*:Url` values and wildcard `HTTP_PORTS`/`HTTPS_PORTS` configuration are rejected at startup. Clients cannot submit file paths, URLs, SQL, bodies or query parameters; data endpoints return `400` when a query string or body is present.
 
 ## Run
 
@@ -75,4 +75,4 @@ All error responses use the same JSON envelope:
 
 `GET /v1/queries/42/history` returns both intervals with regular, aborted and exception execution types separated. Wait capture appears only where supplied; missing waits are reported as `wait_capture_available: false` and `wait_milliseconds: null`, never as zero-filled data.
 
-Responses carry `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`.
+All responses, including structured errors and internal failures, carry `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`.

@@ -19,6 +19,11 @@ npm --prefix web run dev
 
 Open `http://127.0.0.1:5173`. The API listens on loopback `http://127.0.0.1:5080`; Vite proxies `/health`, `/openapi` and `/v1` to it so no CORS configuration is needed.
 
+On Windows, two batch helpers are included at the repository root:
+
+- `prepare-python-offline.bat` creates a local `.venv` without network access, verifies Python 3.10+, and runs `tools\plan.py check`.
+- `start-advisor.bat` starts the loopback API and Vite dashboard in separate windows, waits until both respond, and opens `http://127.0.0.1:5173` in the default browser. Use `start-advisor.bat aggregated` for the aggregated fixture or `start-advisor.bat --no-browser` to skip opening the browser.
+
 First demo path:
 
 1. Confirm the synthetic banner, totals and ranked list; Q77 (81.5 exposure) ranks above Q42 (18.5). Exposure is observed workload ranking, not predicted savings.

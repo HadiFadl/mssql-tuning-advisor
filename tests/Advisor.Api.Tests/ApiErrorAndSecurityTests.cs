@@ -298,6 +298,20 @@ public sealed class ApiErrorAndSecurityTests
     }
 
     [Fact]
+    public async Task Internal_error_response_keeps_no_store_and_nosniff_headers()
+    {
+        var source = new StaticDemoFixtureSource("""{"synthetic":false}""");
+        await using var server = await DemoApiTestServer.StartAsync(
+            services => services.AddSingleton<IDemoFixtureSource>(source));
+
+        using var response = await server.Client.GetAsync("/v1/analyses/demo");
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
+        Assert.True(response.Headers.TryGetValues("X-Content-Type-Options", out var values));
+        Assert.Contains("nosniff", values);
+    }
+
+    [Fact]
     public void Non_loopback_binding_is_rejected()
     {
         foreach (var url in new[] { "http://0.0.0.0:5080", "http://*:5080", "http://192.168.1.10:5080" })
@@ -306,6 +320,24 @@ public sealed class ApiErrorAndSecurityTests
                 ApiApplication.Build(["--urls", url, "--environment", "Production"]));
             Assert.Contains("loopback", exception.Message, StringComparison.OrdinalIgnoreCase);
         }
+    }
+
+    [Fact]
+    public void Non_loopback_kestrel_endpoint_binding_is_rejected()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            ApiApplication.Build(
+            [
+                "--Kestrel:Endpoints:Http:Url",
+                "http://0.0.0.0:5080",
+                "--environment",
+                "Production",
+            ]));
+        Assert.Contains("loopback", exception.Message, StringComparison.OrdinalIgnoreCase);
+
+        var wildcardPortsException = Assert.Throws<InvalidOperationException>(() =>
+            ApiApplication.Build(["--HTTP_PORTS", "5080", "--environment", "Production"]));
+        Assert.Contains("loopback", wildcardPortsException.Message, StringComparison.OrdinalIgnoreCase);
     }
 
     private static void AssertJsonBoundaries(JsonElement element, string path)

@@ -7,7 +7,7 @@ The T05 frontend is a React + TypeScript + Vite single-page application in [`web
 | Area | Files | Responsibility |
 | --- | --- | --- |
 | Entry and shell | `web/src/main.tsx`, `web/src/App.tsx` | Application shell, synthetic banner, skip link, primary navigation and footer. |
-| Routing | `web/src/router.tsx` | Tiny History API router for `/` and `/queries/:id`; no router dependency. Vite preview serves `index.html` for client routes. |
+| Routing | `web/src/router.tsx` | Tiny History API router for `/` and `/queries/:id`; no router dependency. Unknown routes and malformed percent-encoding render the not-found state. Vite preview serves `index.html` for client routes. |
 | API client | `web/src/api/types.ts`, `web/src/api/client.ts` | Typed GET-only client for `/health`, `/v1/analyses/demo`, `/v1/analyses/demo/findings`, query detail/history and finding/evidence/recommendation endpoints. Parses the structured error envelope into `ApiRequestError`. |
 | Data loading | `web/src/hooks/useAsync.ts`, `web/src/pages/DashboardPage.tsx`, `web/src/pages/QueryDetailPage.tsx` | Abortable loading with explicit loading, error, unavailable-service, demo-disabled, unknown-query and partial-data states. Detail sub-resources load with `Promise.allSettled` so loaded metrics stay visible when one sub-resource fails. |
 | Dashboard | `web/src/pages/DashboardView.tsx` | Totals for regular executions, CPU, duration and logical reads; UTC window, completeness, source and coverage; ranked table with search, evidence-grade filter and sortable columns; exposure disclaimer and unavailable handling. |

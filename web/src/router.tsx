@@ -12,7 +12,11 @@ export function parseRoute(pathname: string): Route {
 
   const queryMatch = /^\/queries\/([^/]+)\/?$/.exec(pathname);
   if (queryMatch) {
-    return { name: 'query', queryId: decodeURIComponent(queryMatch[1]) };
+    try {
+      return { name: 'query', queryId: decodeURIComponent(queryMatch[1]) };
+    } catch {
+      return { name: 'notFound' };
+    }
   }
 
   return { name: 'notFound' };
