@@ -1,0 +1,1128 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SQL Server Tuning Advisor review API",
+    "version": "v1",
+    "description": "Read-only synthetic demo API. Responses are advisory, synthetic and never executable. Demo mode binds to loopback only and accepts no client-supplied paths, URLs, SQL or mutation bodies."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:5080",
+      "description": "Loopback demo server"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Service availability",
+        "responses": {
+          "200": {
+            "description": "Service is available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/openapi/v1.json": {
+      "get": {
+        "operationId": "getOpenApiDescription",
+        "summary": "Versioned API description",
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3.1 document for API v1.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/analyses/demo": {
+      "get": {
+        "operationId": "getDemoAnalysisSummary",
+        "summary": "Synthetic workload summary and ranked queries",
+        "responses": {
+          "200": {
+            "description": "Workload summary, totals, coverage and exposure-ranked queries.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/DemoOrResourceNotFound"
+          }
+        }
+      }
+    },
+    "/v1/analyses/demo/queries": {
+      "get": {
+        "operationId": "getRankedDemoQueries",
+        "summary": "Ranked synthetic queries",
+        "responses": {
+          "200": {
+            "description": "Queries sorted by exposure points, with raw cost totals and detail links.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RankedQueries"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/DemoOrResourceNotFound"
+          }
+        }
+      }
+    },
+    "/v1/analyses/demo/queries/{id}": {
+      "get": {
+        "operationId": "getDemoQueryDetail",
+        "summary": "Synthetic query details",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QueryId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Query cost breakdown by execution type and wait category.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueryDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/DemoOrResourceNotFound"
+          }
+        }
+      }
+    },
+    "/v1/queries/{id}/history": {
+      "get": {
+        "operationId": "getDemoQueryHistory",
+        "summary": "Synthetic query interval history",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QueryId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Per-interval costs and wait categories separated by execution type.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueryHistory"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/DemoOrResourceNotFound"
+          }
+        }
+      }
+    },
+    "/v1/analyses/demo/findings": {
+      "get": {
+        "operationId": "getDemoFindings",
+        "summary": "Synthetic diagnostic findings ordered by exposure",
+        "responses": {
+          "200": {
+            "description": "Synthetic marker, UTC window, coverage and finding rows with detail links.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingsList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/DemoOrResourceNotFound"
+          }
+        }
+      }
+    },
+    "/v1/findings/{id}": {
+      "get": {
+        "operationId": "getFinding",
+        "summary": "Read-only finding contract v1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FindingId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Finding record matching reference/contracts/finding.schema.json with can_execute=false.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Finding"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/DemoOrResourceNotFound"
+          }
+        }
+      }
+    },
+    "/v1/findings/{id}/evidence": {
+      "get": {
+        "operationId": "getFindingEvidence",
+        "summary": "Supporting evidence, reasoning and limitations",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FindingId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Typed evidence items, reasoning steps referencing evidence IDs and limitations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingEvidence"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/DemoOrResourceNotFound"
+          }
+        }
+      }
+    },
+    "/v1/findings/{id}/recommendation": {
+      "get": {
+        "operationId": "getFindingRecommendation",
+        "summary": "Advisory recommendations and validation steps",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FindingId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deterministic advisory actions, withheld actions, structural alternatives and validation checklist. Every executable flag is false.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingRecommendation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/DemoOrResourceNotFound"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "QueryId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "Positive synthetic query id.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "FindingId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "Opaque synthetic finding id returned by the findings list.",
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "responses": {
+      "InvalidRequest": {
+        "description": "Structured invalid request error.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "DemoOrResourceNotFound": {
+        "description": "Demo mode is disabled or the synthetic resource was not found. No files or targets are disclosed.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "service"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "status"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/Error"
+          }
+        }
+      },
+      "Window": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "start_utc",
+          "end_utc",
+          "complete"
+        ],
+        "properties": {
+          "start_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "end_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "complete": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Metrics": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "calls",
+          "cpu_ms",
+          "duration_ms",
+          "read_pages"
+        ],
+        "properties": {
+          "calls": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cpu_ms": {
+            "type": "number",
+            "minimum": 0
+          },
+          "duration_ms": {
+            "type": "number",
+            "minimum": 0
+          },
+          "read_pages": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "WaitMilliseconds": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "additionalProperties": {
+          "type": "number",
+          "minimum": 0
+        },
+        "description": "Wait milliseconds by category. Null means wait capture is unavailable."
+      },
+      "ExecutionTypeMetrics": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "execution_type",
+          "metrics"
+        ],
+        "properties": {
+          "execution_type": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/Metrics"
+          }
+        }
+      },
+      "RankedQuery": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rank",
+          "query_id",
+          "exposure_points",
+          "mean_duration_ms",
+          "regular",
+          "plan_ids",
+          "regular_interval_ids",
+          "wait_capture_available",
+          "wait_milliseconds",
+          "finding_id",
+          "detail_url",
+          "history_url",
+          "finding_url"
+        ],
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "query_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "exposure_points": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "mean_duration_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "regular": {
+            "$ref": "#/components/schemas/Metrics"
+          },
+          "plan_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "regular_interval_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "wait_capture_available": {
+            "type": "boolean"
+          },
+          "wait_milliseconds": {
+            "$ref": "#/components/schemas/WaitMilliseconds"
+          },
+          "finding_id": {
+            "type": "string"
+          },
+          "detail_url": {
+            "type": "string"
+          },
+          "history_url": {
+            "type": "string"
+          },
+          "finding_url": {
+            "type": "string"
+          }
+        }
+      },
+      "AnalysisSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "synthetic",
+          "analysis_id",
+          "db_epoch",
+          "window",
+          "coverage",
+          "totals",
+          "queries",
+          "links"
+        ],
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "analysis_id": {
+            "const": "demo"
+          },
+          "db_epoch": {
+            "type": "string"
+          },
+          "window": {
+            "$ref": "#/components/schemas/Window"
+          },
+          "coverage": {
+            "type": "object"
+          },
+          "totals": {
+            "type": "object"
+          },
+          "queries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RankedQuery"
+            }
+          },
+          "links": {
+            "type": "object"
+          }
+        }
+      },
+      "RankedQueries": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "synthetic",
+          "analysis_id",
+          "db_epoch",
+          "window",
+          "queries"
+        ],
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "analysis_id": {
+            "const": "demo"
+          },
+          "db_epoch": {
+            "type": "string"
+          },
+          "window": {
+            "$ref": "#/components/schemas/Window"
+          },
+          "queries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RankedQuery"
+            }
+          }
+        }
+      },
+      "QueryDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "synthetic",
+          "analysis_id",
+          "db_epoch",
+          "window",
+          "query_id",
+          "rank",
+          "exposure_points",
+          "mean_duration_ms",
+          "regular",
+          "execution_types",
+          "plan_ids",
+          "regular_interval_ids",
+          "wait_capture_available",
+          "wait_milliseconds",
+          "links"
+        ],
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "analysis_id": {
+            "const": "demo"
+          },
+          "db_epoch": {
+            "type": "string"
+          },
+          "window": {
+            "$ref": "#/components/schemas/Window"
+          },
+          "query_id": {
+            "type": "integer"
+          },
+          "rank": {
+            "type": "integer"
+          },
+          "exposure_points": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mean_duration_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "regular": {
+            "$ref": "#/components/schemas/Metrics"
+          },
+          "execution_types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExecutionTypeMetrics"
+            }
+          },
+          "plan_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "regular_interval_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "wait_capture_available": {
+            "type": "boolean"
+          },
+          "wait_milliseconds": {
+            "$ref": "#/components/schemas/WaitMilliseconds"
+          },
+          "links": {
+            "type": "object"
+          }
+        }
+      },
+      "QueryHistory": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "synthetic",
+          "db_epoch",
+          "window",
+          "query_id",
+          "intervals",
+          "regular",
+          "execution_types",
+          "wait_capture_available",
+          "wait_milliseconds"
+        ],
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "db_epoch": {
+            "type": "string"
+          },
+          "window": {
+            "$ref": "#/components/schemas/Window"
+          },
+          "query_id": {
+            "type": "integer"
+          },
+          "intervals": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "regular": {
+            "$ref": "#/components/schemas/Metrics"
+          },
+          "execution_types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExecutionTypeMetrics"
+            }
+          },
+          "wait_capture_available": {
+            "type": "boolean"
+          },
+          "wait_milliseconds": {
+            "$ref": "#/components/schemas/WaitMilliseconds"
+          }
+        }
+      },
+      "FindingsList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "synthetic",
+          "analysis_id",
+          "db_epoch",
+          "window",
+          "coverage",
+          "findings"
+        ],
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "analysis_id": {
+            "const": "demo"
+          },
+          "db_epoch": {
+            "type": "string"
+          },
+          "window": {
+            "$ref": "#/components/schemas/Window"
+          },
+          "coverage": {
+            "type": "object"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "finding_id",
+                "query_id",
+                "plan_ids",
+                "exposure_points",
+                "grade",
+                "review_status",
+                "action",
+                "synthetic",
+                "can_execute",
+                "detail_url",
+                "evidence_url",
+                "recommendation_url"
+              ],
+              "properties": {
+                "finding_id": {
+                  "type": "string"
+                },
+                "query_id": {
+                  "type": "integer"
+                },
+                "action": {
+                  "type": "string"
+                },
+                "can_execute": {
+                  "const": false
+                },
+                "detail_url": {
+                  "type": "string"
+                },
+                "evidence_url": {
+                  "type": "string"
+                },
+                "recommendation_url": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Finding": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "synthetic",
+          "finding_id",
+          "db_epoch",
+          "window",
+          "rules",
+          "query_id",
+          "plan_ids",
+          "evidence",
+          "exposure_points",
+          "grade",
+          "review_status",
+          "proposed_test",
+          "reason_to_abstain",
+          "alternative",
+          "risk",
+          "validation",
+          "outcome_id",
+          "can_execute"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": 1
+          },
+          "synthetic": {
+            "type": "boolean"
+          },
+          "finding_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "db_epoch": {
+            "type": "string",
+            "minLength": 1
+          },
+          "window": {
+            "$ref": "#/components/schemas/Window"
+          },
+          "rules": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "version"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "query_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "plan_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "source",
+                "statement"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "observed",
+                    "estimated",
+                    "inferred",
+                    "unavailable"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "statement": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "exposure_points": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "grade": {
+            "enum": [
+              "clue",
+              "corroborated",
+              "lab_verified"
+            ]
+          },
+          "review_status": {
+            "enum": [
+              "open",
+              "investigating",
+              "lab_requested",
+              "verified",
+              "inconclusive",
+              "rejected",
+              "snoozed",
+              "stale",
+              "externally_deployed",
+              "observed",
+              "regressed",
+              "rolled_back"
+            ]
+          },
+          "proposed_test": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason_to_abstain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "alternative": {
+            "type": "string",
+            "minLength": 1
+          },
+          "risk": {
+            "type": "string",
+            "minLength": 1
+          },
+          "validation": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "outcome_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "can_execute": {
+            "const": false
+          }
+        }
+      },
+      "FindingEvidence": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "synthetic",
+          "finding_id",
+          "query_id",
+          "evidence",
+          "reasoning",
+          "limitations",
+          "can_execute"
+        ],
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "finding_id": {
+            "type": "string"
+          },
+          "query_id": {
+            "type": "integer"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "reasoning": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "can_execute": {
+            "const": false
+          }
+        }
+      },
+      "FindingRecommendation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "synthetic",
+          "finding_id",
+          "query_id",
+          "action",
+          "confidence",
+          "can_execute",
+          "reason_to_abstain",
+          "proposed_test",
+          "alternative",
+          "risk",
+          "proposed_actions",
+          "withheld_actions",
+          "rewrite",
+          "index_candidates",
+          "index_analysis",
+          "validation"
+        ],
+        "properties": {
+          "synthetic": {
+            "const": true
+          },
+          "finding_id": {
+            "type": "string"
+          },
+          "query_id": {
+            "type": "integer"
+          },
+          "action": {
+            "type": "string"
+          },
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "can_execute": {
+            "const": false
+          },
+          "reason_to_abstain": {
+            "type": "string"
+          },
+          "proposed_test": {
+            "type": "string"
+          },
+          "alternative": {
+            "type": "string"
+          },
+          "risk": {
+            "type": "string"
+          },
+          "proposed_actions": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "withheld_actions": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "rewrite": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "index_candidates": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "index_analysis": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "validation": {
+            "type": "object",
+            "required": [
+              "proposed_test",
+              "steps"
+            ],
+            "properties": {
+              "proposed_test": {
+                "type": "string"
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

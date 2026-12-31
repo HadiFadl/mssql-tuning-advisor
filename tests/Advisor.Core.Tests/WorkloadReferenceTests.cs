@@ -91,6 +91,31 @@ public sealed class WorkloadReferenceTests
             new WorkloadMetrics(1, 1.2, 3, 20),
             q42.ExecutionTypes[4]);
 
+        Assert.Equal([1, 2], q42.Intervals.Select(interval => interval.IntervalId).ToArray());
+        var interval1 = q42.Intervals[0];
+        var interval1Regular = Assert.Single(interval1.Executions);
+        Assert.Equal(0, interval1Regular.ExecutionType);
+        TestFixtures.AssertMetrics(
+            new WorkloadMetrics(600, 12000, 90000, 600000),
+            interval1Regular.Metrics);
+        Assert.Equal(2000, interval1Regular.WaitMilliseconds!["Buffer IO"]);
+        Assert.Equal(150, interval1Regular.WaitMilliseconds!["Lock"]);
+        var interval2 = q42.Intervals[1];
+        Assert.Equal([0, 3, 4], interval2.Executions.Select(execution => execution.ExecutionType).ToArray());
+        TestFixtures.AssertMetrics(
+            new WorkloadMetrics(600, 24000, 150000, 1200000),
+            interval2.Executions[0].Metrics);
+        Assert.Equal(1600, interval2.Executions[0].WaitMilliseconds!["Buffer IO"]);
+        Assert.False(interval2.Executions[0].WaitMilliseconds!.ContainsKey("Lock"));
+        TestFixtures.AssertMetrics(
+            new WorkloadMetrics(5, 10, 3000, 500),
+            interval2.Executions[1].Metrics);
+        Assert.Equal(5000, interval2.Executions[1].WaitMilliseconds!["Lock"]);
+        TestFixtures.AssertMetrics(
+            new WorkloadMetrics(1, 1.2, 3, 20),
+            interval2.Executions[2].Metrics);
+        Assert.Null(interval2.Executions[2].WaitMilliseconds);
+
         var q77 = analysis.FindQuery(77);
         Assert.NotNull(q77);
         TestFixtures.AssertMetrics(

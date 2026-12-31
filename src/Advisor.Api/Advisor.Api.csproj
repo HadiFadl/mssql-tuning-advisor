@@ -2,4 +2,11 @@
   <ItemGroup>
     <ProjectReference Include="..\Advisor.Core\Advisor.Core.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\reference\fixtures\orders.json" LogicalName="Advisor.Api.Fixtures.orders.json" />
+    <EmbeddedResource Include="..\..\fixtures\interval_totals.json" LogicalName="Advisor.Api.Fixtures.interval_totals.json" />
+    <EmbeddedResource Include="..\..\fixtures\diagnostic_case_q42.json" LogicalName="Advisor.Api.Fixtures.diagnostic_case_q42.json" />
+    <EmbeddedResource Include="..\..\docs\openapi\advisor-api.v1.json" LogicalName="Advisor.Api.OpenApi.advisor-api.v1.json" />
+  </ItemGroup>
 </Project>

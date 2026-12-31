@@ -46,8 +46,18 @@
     "remaining": ""
   },
   "T04": {
-    "state": "pending",
-    "evidence": [],
+    "state": "done",
+    "evidence": [
+      "Implemented fixture-only read-only API in src/Advisor.Api: GET /health, /openapi/v1.json, /v1/analyses/demo, /v1/analyses/demo/queries, /v1/analyses/demo/queries/{id}, /v1/queries/{id}/history, /v1/analyses/demo/findings, /v1/findings/{id}, /v1/findings/{id}/evidence, /v1/findings/{id}/recommendation. Responses are typed DTOs composed from Core workload and diagnostic engines, marked synthetic, advisory and can_execute=false.",
+      "Injected IDemoFixtureSource behind explicit Advisor:Demo:Enabled switch; default EmbeddedDemoFixtureSource loads fixed embedded raw (reference/fixtures/orders.json plus fixtures/diagnostic_case_q42.json) or aggregated (fixtures/interval_totals.json) fixture pairs selected only by server-side Advisor:Demo:Fixture. Clients cannot supply paths, URLs, SQL, bodies or query parameters; unknown IDs and disabled demo return structured 404 without file disclosure; non-loopback bindings are rejected; unexpected failures return structured 500 without stack traces.",
+      "Added Core interval history projection in WorkloadAnalysis (per interval and execution type metrics and separate wait categories) with reference tests for Q42 interval 1/2 regular, aborted and exception rows and waits; no Core aggregation or exposure scoring changes.",
+      "Versioned OpenAPI 3.1 description at docs/openapi/advisor-api.v1.json served at GET /openapi/v1.json, with docs/API.md and docs/DEVELOPMENT.md documenting endpoints, configuration, error envelope, loopback and read-only boundaries.",
+      "Advisor.Api.Tests (21 integration tests against real loopback Kestrel): Q42/Q77 full review workflows, ranking, interval history, execution-type separation, wait capture, missing waits as unavailable, incomplete window score suppression and abstention, raw versus aggregated fixture parity for every endpoint, injected-fixture ID mutation changing finding identity/links/evidence, malformed fixture 500, unknown/invalid IDs, disabled demo, rejected query strings/bodies/SQL/paths/URLs, non-GET 405 and unknown route 404, loopback-only enforcement, OpenAPI route/GET-only check, absence of raw SQL/executable flags/paths/secrets, and reference finding.schema.json validation with JSON Schema 2020-12 via JsonSchema.Net 9.7.3 including 11 negative mutations.",
+      "python tools/plan.py check: 25 task records verified; 19 reference tests passed; fixture parity Q42 18.5 / Q77 81.5 passed. dotnet restore Advisor.slnx --locked-mode succeeded.",
+      "dotnet build Advisor.slnx Debug and Release: 0 warnings, 0 errors. dotnet test Advisor.slnx Debug and Release: 213 passed, 0 failed, 0 skipped (Advisor.Core.Tests 189, Advisor.Api.Tests 21, Advisor.Collector.Tests 3).",
+      "No SQL Server, PostgreSQL, model provider or AI provider connection added; no React dashboard, browser reload test or screenshot added (T05). No live SQL Server, PostgreSQL, model or user-interface validation was performed or claimed.",
+      "T04 scope only; browser reload/screenshot acceptance evidence remains for T05 and the next eligible task is T05."
+    ],
     "remaining": ""
   },
   "T05": {

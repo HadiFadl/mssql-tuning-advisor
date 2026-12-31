@@ -2,6 +2,41 @@ using System.Collections.ObjectModel;
 
 namespace Advisor.Core.Workload;
 
+public sealed class QueryExecutionInterval
+{
+    internal QueryExecutionInterval(
+        int executionType,
+        WorkloadMetrics metrics,
+        IDictionary<string, double>? waitMilliseconds)
+    {
+        ExecutionType = executionType;
+        Metrics = metrics;
+        WaitMilliseconds = waitMilliseconds is null
+            ? null
+            : new ReadOnlyDictionary<string, double>(new Dictionary<string, double>(waitMilliseconds));
+    }
+
+    public int ExecutionType { get; }
+
+    public WorkloadMetrics Metrics { get; }
+
+    /// <summary>Wait totals by category for this interval and execution type, or null when no wait capture exists.</summary>
+    public IReadOnlyDictionary<string, double>? WaitMilliseconds { get; }
+}
+
+public sealed class QueryIntervalSummary
+{
+    internal QueryIntervalSummary(long intervalId, IEnumerable<QueryExecutionInterval> executions)
+    {
+        IntervalId = intervalId;
+        Executions = executions.OrderBy(execution => execution.ExecutionType).ToArray();
+    }
+
+    public long IntervalId { get; }
+
+    public IReadOnlyList<QueryExecutionInterval> Executions { get; }
+}
+
 public sealed class QueryWorkloadSummary
 {
     internal QueryWorkloadSummary(
@@ -11,7 +46,8 @@ public sealed class QueryWorkloadSummary
         IDictionary<string, double>? waitMilliseconds,
         double? exposurePoints,
         IEnumerable<long> planIds,
-        IEnumerable<long> regularIntervalIds)
+        IEnumerable<long> regularIntervalIds,
+        IEnumerable<QueryIntervalSummary> intervals)
     {
         QueryId = queryId;
         Regular = regular;
@@ -24,6 +60,7 @@ public sealed class QueryWorkloadSummary
         ExposurePoints = exposurePoints;
         PlanIds = planIds.Order().ToArray();
         RegularIntervalIds = regularIntervalIds.Order().ToArray();
+        Intervals = intervals.OrderBy(interval => interval.IntervalId).ToArray();
     }
 
     public long QueryId { get; }
@@ -42,6 +79,9 @@ public sealed class QueryWorkloadSummary
     public IReadOnlyList<long> PlanIds { get; }
 
     public IReadOnlyList<long> RegularIntervalIds { get; }
+
+    /// <summary>Per-interval execution and wait breakdown, ordered by interval then execution type.</summary>
+    public IReadOnlyList<QueryIntervalSummary> Intervals { get; }
 }
 
 public sealed class WorkloadAnalysis
@@ -75,6 +115,7 @@ public sealed class WorkloadAnalysis
         ArgumentNullException.ThrowIfNull(rollup);
 
         var metricsByQuery = new Dictionary<long, Dictionary<int, WorkloadMetrics>>();
+        var intervalMetricsByQuery = new Dictionary<long, Dictionary<long, Dictionary<int, WorkloadMetrics>>>();
         var planIdsByQuery = new Dictionary<long, HashSet<long>>();
         var regularIntervals = new Dictionary<long, HashSet<long>>();
         var regularGrainKeys = new Dictionary<RuntimeGrainKey, long>();
@@ -94,6 +135,23 @@ public sealed class WorkloadAnalysis
                 out var existing)
                 ? existing.Add(entry.Value)
                 : entry.Value;
+
+            if (!intervalMetricsByQuery.TryGetValue(queryId, out var byInterval))
+            {
+                byInterval = new Dictionary<long, Dictionary<int, WorkloadMetrics>>();
+                intervalMetricsByQuery[queryId] = byInterval;
+            }
+
+            if (!byInterval.TryGetValue(entry.Key.IntervalId, out var intervalExecutionTypes))
+            {
+                intervalExecutionTypes = new Dictionary<int, WorkloadMetrics>();
+                byInterval[entry.Key.IntervalId] = intervalExecutionTypes;
+            }
+
+            intervalExecutionTypes[entry.Key.ExecutionType] =
+                intervalExecutionTypes.TryGetValue(entry.Key.ExecutionType, out var intervalExisting)
+                    ? intervalExisting.Add(entry.Value)
+                    : entry.Value;
 
             if (!planIdsByQuery.TryGetValue(queryId, out var planIds))
             {
@@ -136,10 +194,32 @@ public sealed class WorkloadAnalysis
         }
 
         var waitsByQuery = new Dictionary<long, Dictionary<string, double>>();
+        var intervalWaitsByQuery = new Dictionary<long, Dictionary<RuntimeGrainKey, Dictionary<string, double>>>();
         foreach (var entry in rollup.Waits)
         {
             if (!regularGrainKeys.TryGetValue(entry.Key.RuntimeKey, out var queryId))
             {
+                var historyQueryId = ResolveQuery(rollup.QueryByPlan, entry.Key.DbEpoch, entry.Key.PlanId);
+                if (historyQueryId is null)
+                {
+                    continue;
+                }
+
+                if (!intervalMetricsByQuery.TryGetValue(
+                        historyQueryId.Value,
+                        out var waitQueryIntervals)
+                    || !waitQueryIntervals.TryGetValue(entry.Key.IntervalId, out var waitExecutions)
+                    || !waitExecutions.ContainsKey(entry.Key.ExecutionType))
+                {
+                    continue;
+                }
+
+                AddHistoryWait(
+                    intervalWaitsByQuery,
+                    historyQueryId.Value,
+                    entry.Key.RuntimeKey,
+                    entry.Key.Category,
+                    entry.Value);
                 continue;
             }
 
@@ -152,6 +232,8 @@ public sealed class WorkloadAnalysis
             waits[entry.Key.Category] = waits.TryGetValue(entry.Key.Category, out var existing)
                 ? existing + entry.Value
                 : entry.Value;
+
+            AddHistoryWait(intervalWaitsByQuery, queryId, entry.Key.RuntimeKey, entry.Key.Category, entry.Value);
         }
 
         var allRegular = WorkloadMetrics.Zero;
@@ -177,6 +259,10 @@ public sealed class WorkloadAnalysis
             var waits = waitsByQuery.TryGetValue(queryId, out var queryWaits)
                 ? queryWaits
                 : null;
+            var intervalSummaries = BuildIntervalSummaries(
+                queryId,
+                intervalMetricsByQuery,
+                intervalWaitsByQuery);
 
             summaries.Add(new QueryWorkloadSummary(
                 queryId,
@@ -185,11 +271,94 @@ public sealed class WorkloadAnalysis
                 waits,
                 exposure,
                 planIdsByQuery.TryGetValue(queryId, out var planIds) ? planIds : [],
-                regularIntervals.TryGetValue(queryId, out var intervals) ? intervals : []));
+                regularIntervals.TryGetValue(queryId, out var intervals) ? intervals : [],
+                intervalSummaries));
         }
 
         summaries.Sort(CompareSummaries);
         return new WorkloadAnalysis(rollup.DbEpoch, rollup.Window, allRegular, summaries.AsReadOnly());
+    }
+
+    private static long? ResolveQuery(
+        IReadOnlyDictionary<PlanIdentityKey, long> queryByPlan,
+        string dbEpoch,
+        long planId) =>
+        queryByPlan.TryGetValue(new PlanIdentityKey(dbEpoch, planId), out var queryId)
+            ? queryId
+            : null;
+
+    private static void AddHistoryWait(
+        IDictionary<long, Dictionary<RuntimeGrainKey, Dictionary<string, double>>> intervalWaitsByQuery,
+        long queryId,
+        RuntimeGrainKey runtimeKey,
+        string category,
+        double waitMs)
+    {
+        if (!intervalWaitsByQuery.TryGetValue(queryId, out var waitsByGrain))
+        {
+            waitsByGrain = new Dictionary<RuntimeGrainKey, Dictionary<string, double>>();
+            intervalWaitsByQuery[queryId] = waitsByGrain;
+        }
+
+        if (!waitsByGrain.TryGetValue(runtimeKey, out var categories))
+        {
+            categories = new Dictionary<string, double>(StringComparer.Ordinal);
+            waitsByGrain[runtimeKey] = categories;
+        }
+
+        categories[category] = categories.TryGetValue(category, out var existing)
+            ? existing + waitMs
+            : waitMs;
+    }
+
+    private static IReadOnlyList<QueryIntervalSummary> BuildIntervalSummaries(
+        long queryId,
+        IReadOnlyDictionary<long, Dictionary<long, Dictionary<int, WorkloadMetrics>>> intervalMetricsByQuery,
+        IReadOnlyDictionary<long, Dictionary<RuntimeGrainKey, Dictionary<string, double>>> intervalWaitsByQuery)
+    {
+        if (!intervalMetricsByQuery.TryGetValue(queryId, out var byInterval))
+        {
+            return [];
+        }
+
+        var waitsByExecution = new Dictionary<(long IntervalId, int ExecutionType), Dictionary<string, double>>();
+        if (intervalWaitsByQuery.TryGetValue(queryId, out var waitsByGrain))
+        {
+            foreach (var wait in waitsByGrain)
+            {
+                var executionKey = (wait.Key.IntervalId, wait.Key.ExecutionType);
+                if (!waitsByExecution.TryGetValue(executionKey, out var categoryTotals))
+                {
+                    categoryTotals = new Dictionary<string, double>(StringComparer.Ordinal);
+                    waitsByExecution[executionKey] = categoryTotals;
+                }
+
+                foreach (var category in wait.Value)
+                {
+                    categoryTotals[category.Key] = categoryTotals.TryGetValue(category.Key, out var existing)
+                        ? existing + category.Value
+                        : category.Value;
+                }
+            }
+        }
+
+        var summaries = new List<QueryIntervalSummary>(byInterval.Count);
+        foreach (var interval in byInterval.OrderBy(entry => entry.Key))
+        {
+            var executions = new List<QueryExecutionInterval>(interval.Value.Count);
+            foreach (var execution in interval.Value.OrderBy(entry => entry.Key))
+            {
+                waitsByExecution.TryGetValue((interval.Key, execution.Key), out var waitMilliseconds);
+                executions.Add(new QueryExecutionInterval(
+                    execution.Key,
+                    execution.Value,
+                    waitMilliseconds));
+            }
+
+            summaries.Add(new QueryIntervalSummary(interval.Key, executions));
+        }
+
+        return summaries;
     }
 
     private static int CompareSummaries(QueryWorkloadSummary left, QueryWorkloadSummary right)

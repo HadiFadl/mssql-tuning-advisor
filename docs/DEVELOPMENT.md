@@ -41,7 +41,16 @@ Expected response:
 {"status":"ok","service":"Advisor.Api"}
 ```
 
-The health response includes no secrets, target details or connection strings. To choose another loopback port, pass `--urls http://127.0.0.1:<port>` to `dotnet run`.
+The health response includes no secrets, target details or connection strings. To choose another loopback port, pass `--urls http://127.0.0.1:<port>` to `dotnet run`. Non-loopback bindings are rejected at startup.
+
+The fixture-only review endpoints run by default over the embedded synthetic workload. Try the summary and OpenAPI description:
+
+```sh
+curl http://127.0.0.1:5080/v1/analyses/demo
+curl http://127.0.0.1:5080/openapi/v1.json
+```
+
+Disable demo data with `--Advisor:Demo:Enabled=false` (data routes then return structured 404) or select the aggregated synthetic input with `--Advisor:Demo:Fixture=aggregated`. See [API.md](API.md) for endpoints, error codes and boundaries.
 
 ## Start the inert worker
 
@@ -56,10 +65,11 @@ With no registered targets, the worker logs that no targets are configured and w
 | Path | Purpose |
 | --- | --- |
 | `src/Advisor.Core` | Pure C# core library. It has no package, project or framework references; a test enforces the boundary. |
-| `src/Advisor.Api` | Minimal ASP.NET Core API with `GET /health`. |
+| `src/Advisor.Api` | Read-only ASP.NET Core API: health, OpenAPI description and fixture-only review endpoints. |
 | `src/Advisor.Collector` | Inert .NET worker; safe with no targets. |
-| `tests/Advisor.Core.Tests` | Core marker and dependency boundary tests. |
-| `tests/Advisor.Api.Tests` | Real loopback Kestrel health-endpoint test. |
+| `tests/Advisor.Core.Tests` | Core aggregation, diagnostic rule, reference parity and dependency boundary tests. |
+| `tests/Advisor.Api.Tests` | Real loopback Kestrel integration tests for Q42/Q77 workflows, both input formats, errors, security boundaries and JSON Schema validation. |
+| `docs/openapi/advisor-api.v1.json` | Versioned OpenAPI 3.1 description served at `GET /openapi/v1.json`. |
 | `tests/Advisor.Collector.Tests` | Worker startup test with a network-event probe and dependency check. |
 | `.github/workflows/ci.yml` | Runs the Python reference check, locked restore, build and .NET tests. |
 
