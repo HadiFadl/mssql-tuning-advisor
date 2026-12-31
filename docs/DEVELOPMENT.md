@@ -6,7 +6,7 @@ The T01 scaffold runs offline. It does not connect to SQL Server, PostgreSQL, a 
 
 - .NET SDK `10.0.405` or a later `10.0.4xx` patch, as pinned by `global.json` with `rollForward: latestPatch`.
 - Python 3.10 or later for the planning and reference checks.
-- Optional: Node.js is not needed until the web application in T05.
+- Node.js `22.12` or later (Node 22 LTS or 24+) and npm for the T05 web dashboard in `web/`.
 
 ## Restore, build and test
 
@@ -52,6 +52,27 @@ curl http://127.0.0.1:5080/openapi/v1.json
 
 Disable demo data with `--Advisor:Demo:Enabled=false` (data routes then return structured 404) or select the aggregated synthetic input with `--Advisor:Demo:Fixture=aggregated`. See [API.md](API.md) for endpoints, error codes and boundaries.
 
+## Start the web dashboard
+
+The React + TypeScript + Vite dashboard consumes the fixture-only API through a same-origin Vite proxy. Keep the API from the previous section running on loopback port 5080, then in a second terminal run:
+
+```sh
+npm --prefix web install
+npm --prefix web run dev
+```
+
+Open `http://127.0.0.1:5173`. The browser calls `/v1/...` on the Vite origin and the proxy forwards to `http://127.0.0.1:5080` by default. Set `VITE_API_TARGET=http://127.0.0.1:<port>` if the API listens elsewhere.
+
+Frontend checks from the repository root:
+
+```sh
+npm --prefix web run typecheck
+npm --prefix web test
+npm --prefix web run build
+```
+
+Browser tests start the real local API and Vite preview automatically. Install Chromium once with `npm --prefix web exec playwright install chromium`, then run `npm --prefix web run test:e2e` with `ADVISOR_FIXTURE=raw` and with `ADVISOR_FIXTURE=aggregated` (PowerShell: set `$env:ADVISOR_FIXTURE` before the command). The `raw` run also refreshes the synthetic screenshots in `docs/screenshots/`. See [WEB.md](WEB.md) for architecture, configuration, test coverage and the first demo path.
+
 ## Start the inert worker
 
 ```sh
@@ -71,6 +92,8 @@ With no registered targets, the worker logs that no targets are configured and w
 | `tests/Advisor.Api.Tests` | Real loopback Kestrel integration tests for Q42/Q77 workflows, both input formats, errors, security boundaries and JSON Schema validation. |
 | `docs/openapi/advisor-api.v1.json` | Versioned OpenAPI 3.1 description served at `GET /openapi/v1.json`. |
 | `tests/Advisor.Collector.Tests` | Worker startup test with a network-event probe and dependency check. |
-| `.github/workflows/ci.yml` | Runs the Python reference check, locked restore, build and .NET tests. |
+| `web/` | React + TypeScript + Vite dashboard, unit/component tests (`src/**/*.test.*`) and Playwright browser tests (`e2e/`). |
+| `docs/screenshots/` | Synthetic dashboard and Q42/Q77 review screenshots. |
+| `.github/workflows/ci.yml` | Runs the Python reference check, locked .NET restore/build/tests, and frontend install/typecheck/unit tests/build/browser tests for both fixtures. |
 
 Empty storage and AI modules are intentionally deferred until tasks have callers for them.

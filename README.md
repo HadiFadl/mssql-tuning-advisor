@@ -1,29 +1,78 @@
 # SQL Server Tuning Advisor
 
-**Project status — planning complete, application implementation pending.** The original research, Python example and SQL drafts are included. No past chat, provider account, SQL credentials or source download is needed to read this project or run its reference checks.
+**Project status — M1 synthetic demo available (T01–T05).** The repository includes the original research and reference kit, the offline .NET core/API/collector, and a React + TypeScript dashboard that consumes the fixture-only review API. It uses bundled synthetic data only: no SQL Server, PostgreSQL, AI provider, model or credential is contacted, and no SQL is executed.
+
+![Synthetic workload dashboard](docs/screenshots/dashboard.png)
+
+## Demo in two terminals
+
+Prerequisites: .NET SDK from `global.json`, Node.js 22.12 or later, and Python 3.10+ for planning checks. From the repository root:
+
+```sh
+dotnet run --project src/Advisor.Api
+```
+
+```sh
+npm --prefix web install
+npm --prefix web run dev
+```
+
+Open `http://127.0.0.1:5173`. The API listens on loopback `http://127.0.0.1:5080`; Vite proxies `/health`, `/openapi` and `/v1` to it so no CORS configuration is needed.
+
+First demo path:
+
+1. Confirm the synthetic banner, totals and ranked list; Q77 (81.5 exposure) ranks above Q42 (18.5). Exposure is observed workload ranking, not predicted savings.
+2. Open Q42: 1,200 regular executions, 36 s CPU, 240 s duration, 1.8 million logical reads, 200 ms mean duration, 18.5 exposure. Review the original `YEAR(column 3) = @year` pattern beside the typed half-open UTC range, copy the advisory SQL snippet (copy only — nothing executes), inspect the existing covering index keys/includes/implicit clustered key, and read why another covering index is withheld.
+3. Review Q42 evidence, reasoning, limitations, proposed/withheld actions, alternatives and the validation checklist. No measured performance improvement is claimed.
+4. Open Q77: exposure 81.5 ranks first but diagnostic evidence is insufficient. Waits are unavailable, and no query text, rewrite, index recommendation or performance estimate is fabricated.
+
+For the aggregated synthetic fixture, start the API with `-- --Advisor:Demo:Fixture=aggregated`. See [docs/WEB.md](docs/WEB.md) for architecture, configuration, test commands and all screenshots.
+
+### Screenshots (synthetic data only)
+
+| Q42 rewrite and covering-index review | Q77 insufficient evidence |
+| --- | --- |
+| ![Q42 detail](docs/screenshots/q42-detail.png) | ![Q77 detail](docs/screenshots/q77-detail.png) |
 
 ## Open in Codex or another coding agent
 
 Extract the ZIP and open the folder containing this README as your project root. If your agent operates on a remote repository, import the folder contents into a private repository you control, with AGENTS.md at its root. Do not upload SQL Server credentials or telemetry. Other agents can read AGENTS.md and PLAN.md explicitly.
 
-Start with this prompt.
-
-> Read AGENTS.md and PLAN.md. Implement milestone M1, tasks T01–T05, in dependency order. Run the reference check first. Build and test the .NET and React application against the synthetic fixture without a database, model or credentials. Demonstrate Q42 in the browser, test the missing-data and alternative-index cases, and record actual evidence in progress.json. Stop at the M1 demo and report any checks you could not run.
-
 For a smaller first change, use only T01 and its card in tasks/. A fresh chat can resume using the commands below.
 
-## Planning commands
+## Planning and test commands
 
-From this directory, with Python 3.10 or newer, run the following commands. The commands do not call a model or open a database connection.
+From this directory, with Python 3.10 or newer. The commands do not call a model, open a database connection or contact an external service.
 
 ```sh
 python tools/plan.py check
 python tools/plan.py status
 python tools/plan.py next
-python tools/plan.py prompt T01
+python tools/plan.py prompt T05
 ```
 
-On Windows use `py -3` if necessary. For the next lab task, use `python tools/plan.py next --lane lab`. The helper prints the ticket. It cannot run a lab or change completion state.
+On Windows use `py -3` if necessary, and `npm.cmd` if PowerShell blocks `npm.ps1`. For the next lab task, use `python tools/plan.py next --lane lab`. The helper prints the ticket. It cannot run a lab or change completion state.
+
+Application checks:
+
+```sh
+dotnet restore Advisor.slnx --locked-mode
+dotnet build Advisor.slnx --no-restore
+dotnet test Advisor.slnx --no-build
+npm --prefix web ci
+npm --prefix web run typecheck
+npm --prefix web test
+npm --prefix web run build
+```
+
+Browser tests require Chromium once (`npm --prefix web exec playwright install chromium`) and start the real local API plus Vite preview automatically. Run them for both fixtures:
+
+```sh
+ADVISOR_FIXTURE=raw npm --prefix web run test:e2e
+ADVISOR_FIXTURE=aggregated npm --prefix web run test:e2e
+```
+
+PowerShell: set `$env:ADVISOR_FIXTURE = "raw"` (or `"aggregated"`) before running `npm.cmd --prefix web run test:e2e`.
 
 ## Navigation
 
@@ -32,8 +81,8 @@ On Windows use `py -3` if necessary. For the next lab task, use `python tools/pl
 - [Agent instructions](AGENTS.md) preserve project rules between sessions.
 - [Progress](progress.json) and [handoff prompts](docs/PROMPTS.md) support passing work between agents.
 - [First milestone](docs/M1.md) defines the API, reference calculations and executable acceptance cases.
+- [Web dashboard](docs/WEB.md) documents the T05 frontend architecture, dependencies, configuration, tests and demo path.
+- [Local development](docs/DEVELOPMENT.md) documents startup, build and test commands for the .NET services and web dashboard.
 - [Reference kit](reference/README.md) holds the original design, contracts, sample data, SQL, studies, benchmark protocol and Python tests.
 
 The development stack is .NET 10, React with TypeScript, PostgreSQL and a separate SQL Server collector. The Python tooling is for the handoff and reference checks. M1 uses synthetic data. M2 introduces the first real SQL Server lab validation.
-
-For the current offline scaffold, locked restore, tests and local API/worker startup commands, see the [local development guide](docs/DEVELOPMENT.md).

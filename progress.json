@@ -61,8 +61,19 @@
     "remaining": ""
   },
   "T05": {
-    "state": "pending",
-    "evidence": [],
+    "state": "done",
+    "evidence": [
+      "Implemented React 19 + TypeScript 5.9 + Vite 8 dashboard in web/ with committed package-lock.json: typed GET-only API client for the T04 fixture API, History API router for / and /queries/:id, reusable cards/badges/icons/metrics, synthetic demo banner, skip link and keyboard focus styles.",
+      "Dashboard: workload totals (4,200 executions, 180 s CPU, 1,200 s duration, 12 million logical reads), UTC observation window/completeness/source/coverage, prominent synthetic-vs-live banner, exposure disclaimer, ranked table with Q77 81.5 above Q42 18.5, search/evidence-grade filter/sortable columns, execution categories and Unavailable handling instead of zero-fill.",
+      "Query review: Q42 metrics 1,200 regular executions, 36 s CPU, 240 s duration, 1.8 million logical reads, 200 ms mean duration, 18.5 exposure; regular/aborted/exception category table; waits; plan IDs and interval history; readable original vs suggested predicate patterns and copy-only advisory SQL; evidence/reasoning/confidence/limitations; proposed and withheld actions; existing covering index key order/includes/implicit clustered key visualization and why a duplicate covering index is unnecessary; validation checklist and alternatives. No execute/deploy control exists.",
+      "Q77 review shows exposure 81.5 with insufficient diagnostic evidence, unavailable waits, no fabricated query text/rewrite/index recommendation or performance estimate, and catalog-withheld index analysis. Unknown query IDs, invalid IDs, empty workload, demo-disabled, API unavailable/retry and partial sub-resource failures render explicit states without hiding loaded metrics.",
+      "npm --prefix web run typecheck: passed with 0 errors. npm --prefix web test: 6 files, 23 tests passed (formatting, advisory SQL formatting, API client errors, dashboard view, Q42/Q77 detail, page states). npm --prefix web run build: succeeded (vite 8.4.6, production bundle built).",
+      "Playwright browser tests against the real local loopback API and Vite preview: raw fixture 14 passed, 0 failed; aggregated fixture 13 passed, 0 failed, 1 skipped (screenshot capture intentionally runs only on raw). Coverage includes dashboard-to-Q42/Q77 workflow, both fixture formats, search/filter/sort, reload stability, copy advisory SQL, API unavailable with retry, demo-disabled, empty workload, partial failures, unknown/invalid IDs, 1440x900 and 768x1024 viewport overflow checks, keyboard navigation with visible focus and Enter/Space activation, and screenshots.",
+      "Screenshots captured from synthetic raw fixture into docs/screenshots/dashboard.png, q42-detail.png, q77-detail.png and dashboard-tablet.png; visually inspected for Q42 values, withheld index explanation, Q77 insufficient evidence, desktop layout and tablet layout without page overflow.",
+      "python tools/plan.py check: 25 task records verified, 19 reference tests passed, fixture parity Q42 18.5 / Q77 81.5. dotnet build Advisor.slnx: 0 warnings, 0 errors. dotnet test Advisor.slnx: 213 passed, 0 failed, 0 skipped (Core 189, Api 21, Collector 3).",
+      "Documented architecture, dependencies, configuration (VITE_API_TARGET, ADVISOR_FIXTURE, ADVISOR_API_CONFIG), local startup, test commands and first demo path in docs/WEB.md, docs/DEVELOPMENT.md and README.md (with screenshots); updated .github/workflows/ci.yml with Node 22 install/typecheck/unit tests/build and Chromium browser tests for raw and aggregated fixtures. No live SQL Server, PostgreSQL, AI provider, SQL execution or T06+ work added.",
+      "Remaining verification boundary: CI workflow changes were not executed on GitHub Actions from this offline environment; browser verification ran locally in Chromium against the loopback fixture API only, and no live SQL Server/PostgreSQL/AI validation is claimed (outside T05)."
+    ],
     "remaining": ""
   },
   "T06": {
