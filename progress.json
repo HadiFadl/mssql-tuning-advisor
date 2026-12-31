@@ -81,6 +81,23 @@
     ],
     "remaining": ""
   },
+  "M1-P": {
+    "state": "done",
+    "evidence": [
+      "Baseline: development and fetched origin/development matched 01b9e4ec4c3e668eb638047758b869cc56458f9c; initial working tree clean. M1 acceptance record and application sources unchanged.",
+      "Static review: 21 SQL files and README screened for sensitive content, documented and preserved byte-for-byte; archive and extracted SHA-256 inventory recorded in reference-dba/. No source script executed.",
+      "python tools/plan.py check: 39 records, monitoring review gates and archive hashes verified; 19 reference tests, 4 planning regression tests and fixture parity passed (Q42 18.5, Q77 81.5).",
+      "dotnet restore Advisor.slnx --locked-mode passed; Debug and Release builds had zero warnings/errors; Debug and Release tests each passed 215/215.",
+      "npm.cmd --prefix web run typecheck, test and build passed (26 tests). Release Chromium Playwright tests excluding @screenshots passed 13/13 for raw and 13/13 for aggregated; existing acceptance screenshots preserved."
+    ],
+    "remaining": "",
+    "next": "M1-P-R: owner review. Once approved, T06 is the first lab task (authorization required); T07 is independently eligible for offline work."
+  },
+  "M1-P-R": {
+    "state": "blocked",
+    "evidence": [],
+    "remaining": "Explicit owner approval of the revised plan has not been recorded. T06 also requires a separately authorized isolated SQL Server lab."
+  },
   "T06": {
     "state": "pending",
     "evidence": [],
@@ -91,12 +108,37 @@
     "evidence": [],
     "remaining": ""
   },
+  "MON-02": {
+    "state": "pending",
+    "evidence": [],
+    "remaining": ""
+  },
+  "MON-03": {
+    "state": "pending",
+    "evidence": [],
+    "remaining": ""
+  },
+  "MON-04": {
+    "state": "pending",
+    "evidence": [],
+    "remaining": ""
+  },
   "T08": {
     "state": "pending",
     "evidence": [],
     "remaining": ""
   },
+  "MON-10A": {
+    "state": "pending",
+    "evidence": [],
+    "remaining": ""
+  },
   "T09": {
+    "state": "pending",
+    "evidence": [],
+    "remaining": ""
+  },
+  "M2-R": {
     "state": "pending",
     "evidence": [],
     "remaining": ""
@@ -107,6 +149,11 @@
     "remaining": ""
   },
   "T11": {
+    "state": "pending",
+    "evidence": [],
+    "remaining": ""
+  },
+  "MON-05": {
     "state": "pending",
     "evidence": [],
     "remaining": ""
@@ -131,6 +178,21 @@
     "evidence": [],
     "remaining": ""
   },
+  "MON-08": {
+    "state": "pending",
+    "evidence": [],
+    "remaining": ""
+  },
+  "MON-09": {
+    "state": "pending",
+    "evidence": [],
+    "remaining": ""
+  },
+  "MON-11": {
+    "state": "pending",
+    "evidence": [],
+    "remaining": ""
+  },
   "T16": {
     "state": "pending",
     "evidence": [],
@@ -151,6 +213,16 @@
     "evidence": [],
     "remaining": ""
   },
+  "MON-12": {
+    "state": "pending",
+    "evidence": [],
+    "remaining": ""
+  },
+  "MON-13": {
+    "state": "pending",
+    "evidence": [],
+    "remaining": ""
+  },
   "T20": {
     "state": "pending",
     "evidence": [],
@@ -167,6 +239,11 @@
     "remaining": ""
   },
   "T23": {
+    "state": "pending",
+    "evidence": [],
+    "remaining": ""
+  },
+  "MON-06": {
     "state": "pending",
     "evidence": [],
     "remaining": ""

@@ -1,17 +1,17 @@
 # SQL Server Tuning Advisor
-## A build plan for Codex or another coding agent
+## Accepted M1 baseline and monitoring extension roadmap
 
-**Start with one decision a DBA can verify.** Build a local web application that ranks two synthetic queries, shows its calculations and explains why a rewrite may avoid an unnecessary index. After that demonstration works, connect the same analysis pipeline to an isolated SQL Server 2022 database.
+**Start with one decision a DBA can verify.** The accepted [M1 synthetic demonstration](docs/reviews/M1_ACCEPTANCE_REVIEW.md) ranks two queries, shows its calculations and explains why a rewrite may avoid an unnecessary index. M1-P plans an integrated read-only monitoring and DBA workspace, with the same deterministic analysis pipeline. No live connection or production monitoring implementation is part of M1-P.
 
-This plan is ready for implementation. The accompanying project contains 25 task cards, a portable reference implementation and a progress tracker. The .NET application and production connectors remain to be built. No performance advantage over Microsoft's Database Engine Tuning Advisor (DTA) has been demonstrated.
+This plan contains 39 cards (25 original T01–T25, 11 MON implementation tasks and 3 review/planning gates), a portable reference implementation and progress tracker. T01–T05 have passed review; the .NET, API and web synthetic demo exist. Monitored-server connectors, persistent monitoring, SQL Server lab evidence and production readiness do not. No performance advantage over Microsoft's Database Engine Tuning Advisor (DTA) has been demonstrated.
 
-### First instruction to the coding agent
+### Review gate and next assignment
 
-Open the extracted project root containing AGENTS.md. Give the agent this assignment.
+M1-P documents the archive audit, architecture and roadmap. The owner must review and explicitly approve it at **M1-P-R** before any M2 implementation. Do not read `python tools/plan.py next` as approval. An approved plan is not authorization for a SQL Server lab, database deployment, credentials, AI or a pilot.
 
-> Read AGENTS.md, PLAN.md and docs/M1.md. Implement M1, tasks T01–T05, in order. Run the supplied reference tests first. Build the local .NET 10 API and React/TypeScript dashboard using the two synthetic input formats. Demonstrate Q42, including why the existing index covers it, and a counterexample where the advice changes. Run the affected tests and browser checks. Record actual evidence in progress.json. Keep databases and models disconnected. Stop at the M1 demonstration and report any remaining gaps.
+> Read AGENTS.md, PLAN.md, docs/M2.md, docs/monitoring/ and the M1 acceptance review. Verify M1-P-R is done with recorded owner approval. If assigned, implement only the selected approved M2 ticket and its tests, preserving the synthetic demo. A lab card also requires separate approved lab access. Do not start another card merely because it is listed as next.
 
-For a short first session, assign only T01. For a subsequent session, use the last progress record and the next eligible ticket. The whole project can be opened by another agent without access to the original conversation.
+For a subsequent session, use the last progress record and the approved assignment. A task card is a work order, not target or deployment authorization.
 
 ### Product decisions carried forward
 
@@ -22,23 +22,26 @@ A DBA should be able to select a database and time window, understand which quer
 - An index proposal must account for nearby indexes, leading keys, includes, filter semantics, implicit clustered keys, writes, storage and other consumers. The app must be able to explain why a tempting change was withheld.
 - Run the deterministic advisor with AI off. Optional local Ollama or an approved provider can suggest explanations and experiments after a finding exists. The coding agent developing this project is separate from these runtime providers.
 - Validate in a dedicated lab. A DBA controls any external production change. A priority score describes observed exposure. Only measured tests can support a savings claim.
+- Add operational health and monitoring without re-running the owner-supplied DBA batches. Preserve their bytes in `reference-dba/original/`; translate selected read-only facts into bounded allowlisted projections and typed contracts. [Architecture](docs/monitoring/architecture.md), [audit](docs/monitoring/script-audit.md), [traceability](docs/monitoring/traceability.md), [security](docs/monitoring/security.md) and [test budgets](docs/monitoring/testing-and-overhead.md) are normative for the extension.
 
 ### Build order and review checkpoints
 
-The original 16-week estimate assumed one experienced engineer, DBA support and an available lab. Retain it as a rough planning envelope. The order below puts a database-free demonstration first. It makes no assumption that a coding agent can compress lab access, workload collection or observation time.
+The original 16-week estimate assumed one experienced engineer, DBA support and an available lab. It is a historical envelope for the original scope, **not** an estimate for the expanded program. New planning ranges below are engineering person-weeks for one experienced engineer plus separately scheduled DBA review/lab time; parallelism and real observation cannot be compressed by an agent.
 
 | Milestone | Tasks | Deliverable and review checkpoint |
 |---|---|---|
-| M1 · Offline web demo | T01–T05 | Build the solution, calculations, bounded recommendation, demo APIs and browser view. Both input formats produce identical Q42 results. |
-| M2 · SQL Server connection | T06–T09 | A DBA prepares a disposable SQL Server 2022 Developer lab. The worker checks identity and permissions, reads complete Query Store intervals and reconciles a live report independently. |
-| M3 · History and collection | T10–T12 | Store facts in PostgreSQL, version index definitions and schedule bounded collection. A retry, restart or source gap cannot inflate totals. Measure monitoring overhead. |
-| M4 · Query and index advice | T13–T16 | Parse T-SQL and plans in the worker. Explain regressions, blocking and predicate issues. Compare candidate indexes across queries. Test false positives and abstention. |
-| M5 · Internal MVP | T17–T19 | T17 joins the live lab and review UI with scoped access, evidence snapshots and audit. Optional T18 adds logs and events. Optional T19 expands diagnostics. |
-| M6 · Comparative evaluation | T20–T21 | Check correctness and compare against DTA in a controlled lab. Retain unfavorable and inconclusive outcomes. |
-| M7 · Optional extensions | T22–T23 | Evaluate model assistance separately from rules. Validate SQL Server 2019 and 2025 only on the combinations tested. Neither extension blocks the 2022 core. |
-| M8 · Pilot readiness | T24–T25 | Exercise recovery, upgrades, target isolation, rollback and operating budgets. The owner separately authorizes an observation-only pilot and reviews a full business cycle. |
+| M1 · Accepted demo + planning | T01–T05, M1-P, M1-P-R | Preserve accepted synthetic demo; audit archive and approve revised plan. **Approval pending.** |
+| M2 · [Lab monitoring slice](docs/M2.md) | T06, T07, MON-02, MON-03, MON-04, T08, MON-10A, T09, M2-R | Secure worker-only access, typed bounded inventory/activity/Query Store collection, lab-local read-only workspace and independent live reconciliation/review. |
+| M3 · [History and collection](docs/M3.md) | T10–T12, MON-05 | Separate advisor PostgreSQL, index catalog and operational snapshots; schedule bounded collection and measure overhead. |
+| M4 · [Diagnosis and health](docs/M4.md) | T13–T16, MON-08, MON-09, MON-11 | Parse/bind features, evaluate health, cautious trends and hypotheses, compare index alternatives in Performance. |
+| M5 · [Internal DBA workspace](docs/M5.md) | T17–T19, MON-12, MON-13 | Scoped access/reviews, daily checklists and incident lifecycle; optional events and advanced rules. |
+| M6 · [Comparative evaluation](docs/M6.md) | T20–T21 | Lab correctness and matched DTA comparison including unfavorable and inconclusive results. |
+| M7 · [Optional extensions](docs/M7.md) | T22–T23, MON-06 | Optional AI, engine versions, AG/role/physical-index sources behind independent gates. |
+| M8 · [Pilot readiness](docs/M8.md) | T24–T25 | Recovery and observation-only authorized pilot over full business cycle. |
 
-**First useful release** — A working T17 is the internal MVP. It can diagnose a real lab workload without an AI provider. A full M6 comparison is required before making a competitive claim. Keep optional modules disabled unless they pass their own checks.
+**Effort range (rough, not a commitment):** M2 9–14 engineering weeks plus 1–3 DBA/lab weeks; M3 6–10 + 1–2; M4 7–12 + 1–2; M5 6–10 + 1–2; M6 4–7 + 2–4; optional M7 4–8 + 1–3; M8 readiness 3–5 + 1–2, plus an irreducible full pilot business cycle. Required post-M1 engineering **35–58 weeks** and DBA/lab **7–15 weeks**, not necessarily additive elapsed time; optional M7 adds its own range. Re-estimate after M2 cost and access review.
+
+**First useful release** — T17 plus MON-12/13 yields the integrated internal lab MVP; production-ready observation additionally needs T24 and authorization. M6 comparison is required before any competitive claim. Keep optional modules disabled unless they pass their own checks.
 
 ### M1 in five coding assignments
 
@@ -65,7 +68,7 @@ For Q42, compare a YEAR expression on the order timestamp with a typed UTC half-
 | Lab runner | Approved synthetic replay, correctness checks, DTA and matched experiments. | Access to production or replay of arbitrary captured text. |
 | Optional model adapter | Local Ollama or approved hosted provider with typed evidence, schema validation and safe fallback. | Unredacted SQL, plans, identifiers, secrets and tool authority. |
 
-Use one repository and a modular application. Keep worker credentials separate from the API. Run a real lab report locally until scoped identity and review controls are in place. Prefer existing components over introducing new services prematurely.
+Use one repository and a modular application. Keep worker credentials separate from the API. M2 uses a private atomic local snapshot handoff; M3 transitions to the separate PostgreSQL advisor store and authenticated worker ingestion. The API/web read only typed, scoped evidence. The accepted M1 fixture source stays explicit and independent; it never silently substitutes for live data. [Monitoring architecture](docs/monitoring/architecture.md) details the transition and DBA workspace.
 
 ### How to run the project with a coding agent
 
@@ -80,9 +83,9 @@ python tools/plan.py next
 python tools/plan.py prompt T01
 ```
 
-The helper checks the original reference suite, the two fixture paths, dependencies and progress records. It prints work instructions without running a coding agent or touching a database. For application work, run the separate .NET tests and UI checks defined in AGENTS.md. A skipped integration test is an outstanding check.
+The helper checks the reference suite, fixture parity, archive provenance, monitoring task dependency/review gates, documents and progress records. It prints work instructions without running a coding agent or touching a database. For application work, run the separate .NET tests and UI checks defined in AGENTS.md. A skipped integration test is an outstanding check.
 
-**When SQL Server is unavailable** — Complete M1. Then work on the connection policy and fixture adapters T07–T08, catalog model T11 and offline analysis T13–T16. A disposable PostgreSQL service enables T10 independently. Keep the SQL Server lab tasks open. No mock result validates the SQL templates.
+**When SQL Server is unavailable** — After M1-P-R approval, offline cards T07, MON-02/03/04, T08 and MON-10A can be implemented and tested with fixtures. T09/M2-R cannot pass without the authorized lab. T10/T11 and subsequent cards follow M2-R rather than being inferred ready. No mock result validates SQL templates.
 
 **When switching agents** — Use the same files, branch and progress record. Ask the new agent to read AGENTS.md and PLAN.md, inspect the working diff and reproduce the last relevant test. Preserve edits and avoid rebuilding already accepted components. A local branch or pull request per reviewable change makes rollback easier.
 
@@ -96,6 +99,6 @@ The helper checks the original reference suite, the two fixture paths, dependenc
 
 ### Handoff inventory
 
-The project includes the original design in Markdown, 14 draft SQL templates, nine proposed rules, a source register, JSON contracts, synthetic data, a benchmark protocol, the 19-test Python reference and the earlier backlog. TASKS.md maps all original tickets to new work orders. The additional fixture tests the SQL-style input shape. See docs/M1.md for precise acceptance cases and docs/PROMPTS.md for implementation, review, resumption and lab prompts.
+The original `reference/` design, 14 draft SQL templates, nine proposed rules, source register, contracts, synthetic data, benchmark protocol and 19-test Python oracle are unchanged. The 21 owner DBA scripts and README are separately pinned under `reference-dba/`. [TASKS.md](TASKS.md) indexes all 39 cards; [docs/M2.md](docs/M2.md) is the next milestone contract. See [docs/M1.md](docs/M1.md) and [M1 acceptance review](docs/reviews/M1_ACCEPTANCE_REVIEW.md) for protected functionality.
 
 **Sources for implementation.** Consult the included reference/planning/references.json and reference/SQL_Server_Tuning_Advisor_Plan.md for the original technical research. See [OpenAI’s AGENTS.md guide](https://developers.openai.com/codex/guides/agents-md/) for project instructions and [Microsoft’s Query Store wait categories](https://learn.microsoft.com/en-us/sql/relational-databases/system-catalog-views/sys-query-store-wait-stats-transact-sql?view=sql-server-ver17) for the second fixture.

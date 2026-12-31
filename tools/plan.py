@@ -1,6 +1,7 @@
 """Read the task graph, print an assignment, or verify the offline handoff. Python 3.10+."""
 import argparse
 import csv
+import hashlib
 import json
 import re
 import subprocess
@@ -9,7 +10,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REF = ROOT / "reference"
-LANES = ("offline", "store", "lab", "model", "pilot")
+LANES = ("offline", "store", "lab", "model", "pilot", "review")
+ORIGINAL_IDS = {f"T{i:02}" for i in range(1, 26)}
+MONITORING_IDS = {
+    "MON-02", "MON-03", "MON-04", "MON-05", "MON-06", "MON-08",
+    "MON-09", "MON-10A", "MON-11", "MON-12", "MON-13",
+}
+REVIEW_GATES = {"M1-P", "M1-P-R", "M2-R"}
+# Pin new names instead of silently accepting an untracked task.
 
 
 def require(value, message):
@@ -26,19 +34,31 @@ def read_graph():
     state = read_json("progress.json")
     ids = [card["id"] for card in cards]
     require(len(ids) == len(set(ids)) and set(ids) == set(state), "Task IDs and progress must match.")
+    require(set(ids) == ORIGINAL_IDS | MONITORING_IDS | REVIEW_GATES,
+            "Unexpected or missing original, monitoring or review task.")
     seen, mapped = set(), set()
     with (REF / "planning/backlog.csv").open(encoding="utf-8", newline="") as f:
         legacy = {r["ID"] for r in csv.DictReader(f)}
     for card in cards:
         key = card["id"]
-        require(bool(re.fullmatch(r"T\d{2,}", key)), "Malformed task ID.")
+        require(bool(re.fullmatch(r"(?:T\d{2,}|MON-\d{2}(?:[A-Z])?|M[12]-(?:P(?:-R)?|R))", key)),
+                "Malformed task ID.")
         require(card["lane"] in LANES, f"{key}: unknown lane")
+        require(card["milestone"] in {f"M{i}" for i in range(1, 9)}, f"{key}: unknown milestone")
+        require(isinstance(card["optional"], bool), f"{key}: optional must be boolean")
+        require(isinstance(card["after"], list) and len(card["after"]) == len(set(card["after"])),
+                f"{key}: duplicate/invalid prerequisites")
         require(set(card["after"]) <= seen, f"{key}: invalid dependency, cycle or task order")
         seen.add(key)
         mapped.update(card["source"])
         body = (ROOT / "tasks" / f"{key}.md").read_text(encoding="utf-8")
         require(body.startswith(f"# {key} | {card['title']}"), f"{key}: wrong title")
         require("## Implement" in body and "## Verify" in body, f"{key}: incomplete assignment")
+        require("Prerequisite" in body.split("## Implement", 1)[0],
+                f"{key}: card prerequisites not documented")
+        for prerequisite in card["after"]:
+            require(prerequisite in body.split("## Implement", 1)[0],
+                    f"{key}: card does not name prerequisite {prerequisite}")
         s = state[key]
         require(s["state"] in ("pending", "active", "blocked", "done"), f"{key}: invalid state")
         require(isinstance(s["remaining"], str) and isinstance(s["evidence"], list), f"{key}: invalid record")
@@ -50,7 +70,53 @@ def read_graph():
         if s["state"] == "blocked":
             require(bool(s["remaining"].strip()), f"{key}: explain the blocker")
     require(mapped == legacy, "The original backlog has unmapped or unknown IDs.")
+    require(all(not next(c for c in cards if c["id"] == key)["source"] for key in MONITORING_IDS | REVIEW_GATES),
+            "New work cannot claim an original backlog ID.")
+    for card in cards:
+        if card["milestone"] == "M2" and card["id"] != "M2-R":
+            require("M1-P-R" in ancestors(card["id"], cards), f"{card['id']}: missing plan review gate")
+    require(state["M1-P-R"]["state"] != "done" or "owner approval" in " ".join(
+        state["M1-P-R"]["evidence"]).lower(), "Plan review requires explicit owner approval evidence.")
+    require("T09" in ancestors("M2-R", cards), "M2 review must require the live lab reconciliation.")
+    verify_monitoring_inventory()
     return cards, state
+
+
+def ancestors(key, cards):
+    by_id = {card["id"]: card["after"] for card in cards}
+    direct = set(by_id[key])
+    return direct | set().union(*(ancestors(other, cards) for other in direct))
+
+
+def verify_monitoring_inventory():
+    files = sorted((ROOT / "reference-dba/original").iterdir())
+    require(len(files) == 22 and len([p for p in files if p.suffix == ".sql"]) == 21
+            and (ROOT / "reference-dba/original/README.txt") in files,
+            "Original DBA checklist is incomplete.")
+    lines = (ROOT / "reference-dba/SHA256SUMS").read_text(encoding="utf-8").splitlines()
+    inventory = {}
+    for line in lines:
+        digest, filename = line.split("  ", 1)
+        require(re.fullmatch(r"[0-9a-f]{64}", digest) and filename not in inventory
+                and filename == Path(filename).name, "Invalid DBA hash inventory.")
+        inventory[filename] = digest
+    require(set(inventory) == {file.name for file in files}, "Untracked DBA original.")
+    for file in files:
+        require(hashlib.sha256(file.read_bytes()).hexdigest() == inventory[file.name],
+                f"DBA original changed: {file.name}")
+    traceability = (ROOT / "docs/monitoring/traceability.md").read_text(encoding="utf-8")
+    audit = (ROOT / "docs/monitoring/script-audit.md").read_text(encoding="utf-8")
+    for index in range(21):
+        require(re.search(rf"(?m)^\| {index:02} \|", traceability)
+                and re.search(rf"(?m)^\| {index:02} ", audit),
+                f"DBA script {index:02} lacks audit/traceability.")
+    for path in ("docs/monitoring/architecture.md", "docs/monitoring/security.md",
+                 "docs/monitoring/collector-registry.md", "docs/monitoring/telemetry-contracts.md",
+                 "docs/monitoring/health-and-correlation.md", "docs/monitoring/daily-checklists.md",
+                 "docs/monitoring/testing-and-overhead.md", "docs/M2.md", "docs/M3.md",
+                 "docs/M4.md", "docs/M5.md", "docs/M6.md", "docs/M7.md", "docs/M8.md",
+                 "docs/reviews/M1_ACCEPTANCE_REVIEW.md"):
+        require((ROOT / path).is_file(), f"Missing monitoring/M1 document: {path}")
 
 
 def ready(card, state):
@@ -107,6 +173,8 @@ def run_check():
             "Missing rule source.")
     verify_inputs()
     subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "reference/prototype"],
+                    cwd=ROOT, check=True)
+    subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tools", "-p", "test_plan.py"],
                    cwd=ROOT, check=True)
     print("Handoff checks passed. Application, SQL Server, models and benchmarks require separate tests.")
 

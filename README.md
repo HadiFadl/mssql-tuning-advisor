@@ -1,5 +1,7 @@
 # SQL Server Tuning Advisor
 
+> **Monitoring extension (M1-P):** The accepted M1 application is an offline synthetic demo. [PLAN.md](PLAN.md) now proposes an integrated read-only monitoring, health, checklist and tuning workspace; [docs/M2.md](docs/M2.md) defines the next lab vertical slice. The owner-supplied [DBA script reference](reference-dba/README.md) is byte-pinned and statically audited, not scheduled or executed. See [monitoring architecture](docs/monitoring/architecture.md), [script audit](docs/monitoring/script-audit.md), [traceability](docs/monitoring/traceability.md) and [task inventory](TASKS.md). **Implementation is paused pending M1-P-R owner approval**, and live validation needs a separately authorized lab.
+
 **Project status — M1 synthetic demo available (T01–T05).** The repository includes the original research and reference kit, the offline .NET core/API/collector, and a React + TypeScript dashboard that consumes the fixture-only review API. It uses bundled synthetic data only: no SQL Server, PostgreSQL, AI provider, model or credential is contacted, and no SQL is executed.
 
 ![Synthetic workload dashboard](docs/screenshots/dashboard.png)

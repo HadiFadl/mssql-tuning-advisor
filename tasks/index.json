@@ -67,13 +67,37 @@
     "optional": false
   },
   {
+    "id": "M1-P",
+    "milestone": "M1",
+    "title": "Design monitoring architecture and extend the roadmap",
+    "source": [],
+    "after": [
+      "T05"
+    ],
+    "lane": "offline",
+    "optional": false
+  },
+  {
+    "id": "M1-P-R",
+    "milestone": "M1",
+    "title": "Approve the monitoring plan",
+    "source": [],
+    "after": [
+      "M1-P"
+    ],
+    "lane": "review",
+    "optional": false
+  },
+  {
     "id": "T06",
     "milestone": "M2",
     "title": "Prepare an isolated SQL Server lab",
     "source": [
       "A02"
     ],
-    "after": [],
+    "after": [
+      "M1-P-R"
+    ],
     "lane": "lab",
     "optional": false
   },
@@ -85,7 +109,41 @@
       "A03"
     ],
     "after": [
-      "T01"
+      "T01",
+      "M1-P-R"
+    ],
+    "lane": "offline",
+    "optional": false
+  },
+  {
+    "id": "MON-02",
+    "milestone": "M2",
+    "title": "Register fixed collectors and typed telemetry",
+    "source": [],
+    "after": [
+      "T07"
+    ],
+    "lane": "offline",
+    "optional": false
+  },
+  {
+    "id": "MON-03",
+    "milestone": "M2",
+    "title": "Collect instance, database and storage evidence",
+    "source": [],
+    "after": [
+      "MON-02"
+    ],
+    "lane": "offline",
+    "optional": false
+  },
+  {
+    "id": "MON-04",
+    "milestone": "M2",
+    "title": "Collect active requests, blocking and transactions",
+    "source": [],
+    "after": [
+      "MON-02"
     ],
     "lane": "offline",
     "optional": false
@@ -99,7 +157,20 @@
     ],
     "after": [
       "T02",
-      "T07"
+      "MON-02"
+    ],
+    "lane": "offline",
+    "optional": false
+  },
+  {
+    "id": "MON-10A",
+    "milestone": "M2",
+    "title": "Deliver the lab monitoring API and workspace",
+    "source": [],
+    "after": [
+      "MON-03",
+      "MON-04",
+      "T08"
     ],
     "lane": "offline",
     "optional": false
@@ -113,11 +184,21 @@
       "A04"
     ],
     "after": [
-      "T05",
       "T06",
-      "T08"
+      "MON-10A"
     ],
     "lane": "lab",
+    "optional": false
+  },
+  {
+    "id": "M2-R",
+    "milestone": "M2",
+    "title": "Review integrated monitoring acceptance",
+    "source": [],
+    "after": [
+      "T09"
+    ],
+    "lane": "review",
     "optional": false
   },
   {
@@ -128,7 +209,7 @@
       "B01"
     ],
     "after": [
-      "T08"
+      "M2-R"
     ],
     "lane": "store",
     "optional": false
@@ -141,7 +222,19 @@
       "B02"
     ],
     "after": [
-      "T08"
+      "M2-R"
+    ],
+    "lane": "offline",
+    "optional": false
+  },
+  {
+    "id": "MON-05",
+    "milestone": "M3",
+    "title": "Add operational snapshot sources",
+    "source": [],
+    "after": [
+      "M2-R",
+      "T10"
     ],
     "lane": "offline",
     "optional": false
@@ -156,9 +249,10 @@
       "B03"
     ],
     "after": [
-      "T09",
+      "M2-R",
       "T10",
-      "T11"
+      "T11",
+      "MON-05"
     ],
     "lane": "lab",
     "optional": false
@@ -186,7 +280,8 @@
     ],
     "after": [
       "T03",
-      "T13"
+      "T13",
+      "MON-04"
     ],
     "lane": "offline",
     "optional": false
@@ -206,6 +301,40 @@
     "optional": false
   },
   {
+    "id": "MON-08",
+    "milestone": "M4",
+    "title": "Assess operational health from historical evidence",
+    "source": [],
+    "after": [
+      "T12"
+    ],
+    "lane": "offline",
+    "optional": false
+  },
+  {
+    "id": "MON-09",
+    "milestone": "M4",
+    "title": "Forecast capacity and flag anomalies",
+    "source": [],
+    "after": [
+      "MON-08"
+    ],
+    "lane": "offline",
+    "optional": false
+  },
+  {
+    "id": "MON-11",
+    "milestone": "M4",
+    "title": "Correlate operational and query evidence",
+    "source": [],
+    "after": [
+      "T14",
+      "MON-08"
+    ],
+    "lane": "offline",
+    "optional": false
+  },
+  {
     "id": "T16",
     "milestone": "M4",
     "title": "Deliver the query and index review queue",
@@ -214,9 +343,10 @@
       "D02"
     ],
     "after": [
-      "T05",
+      "MON-10A",
       "T14",
-      "T15"
+      "T15",
+      "MON-11"
     ],
     "lane": "offline",
     "optional": false
@@ -231,7 +361,8 @@
     ],
     "after": [
       "T12",
-      "T16"
+      "T16",
+      "MON-09"
     ],
     "lane": "lab",
     "optional": false
@@ -263,6 +394,30 @@
     ],
     "lane": "offline",
     "optional": true
+  },
+  {
+    "id": "MON-12",
+    "milestone": "M5",
+    "title": "Deliver daily DBA checklists and review history",
+    "source": [],
+    "after": [
+      "T17",
+      "MON-08"
+    ],
+    "lane": "offline",
+    "optional": false
+  },
+  {
+    "id": "MON-13",
+    "milestone": "M5",
+    "title": "Manage incidents and deduplicate alerts",
+    "source": [],
+    "after": [
+      "T17",
+      "MON-11"
+    ],
+    "lane": "offline",
+    "optional": false
   },
   {
     "id": "T20",
@@ -318,6 +473,18 @@
     "optional": true
   },
   {
+    "id": "MON-06",
+    "milestone": "M7",
+    "title": "Validate optional AG, role and physical-index sources",
+    "source": [],
+    "after": [
+      "T17",
+      "T11"
+    ],
+    "lane": "lab",
+    "optional": true
+  },
+  {
     "id": "T24",
     "milestone": "M8",
     "title": "Prepare an observation-only release candidate",
@@ -325,8 +492,9 @@
       "H01"
     ],
     "after": [
-      "T17",
-      "T21"
+      "T21",
+      "MON-12",
+      "MON-13"
     ],
     "lane": "lab",
     "optional": false

@@ -5,3 +5,4 @@ reference/** -text
 *.jpg binary
 *.pdf binary
 *.zip binary
+reference-dba/original/* -text whitespace=-trailing-space,-space-before-tab
